@@ -10,7 +10,8 @@
     },
     "scripts": {
         "watch": "node ./build/esbuild.js --watch",
-        "build": "node ./build/esbuild.js"
+        "build": "node ./build/esbuild.js",
+        "lint": "eslint src build eslint.config.js"
     },
     "keywords": [
         "Wikiplus",

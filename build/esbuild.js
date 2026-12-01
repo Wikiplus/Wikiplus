@@ -2,9 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const esbuild = require("esbuild");
 
-const { version: VERSION } = JSON.parse(
-    fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
-);
+const { version: VERSION } = require("../package.json");
+// Lower modern syntax while staying within esbuild's Safari destructuring support.
+const target = ["es2017", "safari14.1", "ios14.5"];
 
 const isWatch = process.argv.includes("--watch");
 const isProd = !isWatch && !process.argv.includes("--dev");
@@ -21,6 +21,7 @@ const inlineCssPlugin = (minify) => ({
             const raw = await fs.promises.readFile(args.path, "utf8");
             const { code } = await esbuild.transform(raw, {
                 loader: "css",
+                target,
                 minify,
             });
             return {
@@ -40,7 +41,7 @@ const options = {
     bundle: true,
     format: "iife",
     platform: "browser",
-    target: ["es2022"],
+    target,
     sourcemap: true,
     minify: isProd,
     legalComments: "none",
