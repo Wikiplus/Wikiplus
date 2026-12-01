@@ -19,10 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       security-events: write
-      packages: read
       actions: read
       contents: read
-      statuses: write
 
     strategy:
       fail-fast: false
@@ -38,6 +36,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           show-progress: false
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.5

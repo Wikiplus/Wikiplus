@@ -37,10 +37,10 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        uses: AnnAngela/cached_node-modules@v6.0.1
+        run: npm ci
 
       - name: Run ESLint
-        run: npm run lint
+        run: npm exec --no -- eslint src build
 
       - name: Validate language JSON files
         run: |

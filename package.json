@@ -10,8 +10,7 @@
     },
     "scripts": {
         "watch": "webpack-cli --config ./build/webpack.development.js --watch",
-        "build": "webpack-cli --config ./build/webpack.production.config.js",
-        "lint": "eslint src build"
+        "build": "webpack-cli --config ./build/webpack.production.config.js"
     },
     "keywords": [
         "Wikiplus",

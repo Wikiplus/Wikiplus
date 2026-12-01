@@ -1,5 +1,5 @@
 name: Verify Lockfile
-# 校验 actions.lock 与 workflow 引用一致且上游 commit 仍可达，失败即阻塞合并
+# 校验 actions.lock 与 workflow 引用一致且上游 commit 仍可达
 # 模板来源：github/gh-actions-lock 仓库 .github/workflows/verify-lockfile.yml
 permissions:
   contents: read
@@ -22,6 +22,6 @@ jobs:
           show-progress: false
           persist-credentials: false
       - name: Install gh-actions-lock extension
-        run: gh extension install github/gh-actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
       - name: Verify lockfile
         run: gh actions-lock --verify

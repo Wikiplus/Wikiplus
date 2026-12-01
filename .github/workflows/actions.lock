@@ -6,10 +6,13 @@ workflows:
     '.github/workflows/CodeQL.yaml':
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.5'
+    '.github/workflows/auto_assign.yaml': []
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
-        - 'annangela/cached_node-modules@v6.0.1'
+    '.github/workflows/release.yaml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.1.0'
     '.github/workflows/verifyLockfile.yaml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -23,11 +26,6 @@ dependencies:
         commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
-    'annangela/cached_node-modules@v6.0.1':
-        ref: 'v6.0.1'
-        commit: 'sha1-095ea9ae366bc4a18c0f653aed2008d35660317d'
-        owner_id: 9762652
-        repo_id: 734140971
     'github/codeql-action@v4.39.5':
         ref: 'v4.39.5'
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
