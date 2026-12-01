@@ -1,0 +1,66 @@
+const fs = require("fs");
+const path = require("path");
+const esbuild = require("esbuild");
+
+const { version: VERSION } = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"),
+);
+
+const isWatch = process.argv.includes("--watch");
+const isProd = !isWatch && !process.argv.includes("--dev");
+
+/**
+ * Transform CSS imports into runtime `<style>` injection without rewriting `url(...)`.
+ * @param {boolean} minify
+ * @returns {import("esbuild").Plugin}
+ */
+const inlineCssPlugin = (minify) => ({
+    name: "inline-css",
+    setup(build) {
+        build.onLoad({ filter: /\.css$/ }, async (args) => {
+            const raw = await fs.promises.readFile(args.path, "utf8");
+            const { code } = await esbuild.transform(raw, {
+                loader: "css",
+                minify,
+            });
+            return {
+                contents: [
+                    'const style = document.createElement("style");',
+                    `style.textContent = ${JSON.stringify(code.trim())};`,
+                    "document.head.appendChild(style);",
+                ].join("\n"),
+                loader: "js",
+            };
+        });
+    },
+});
+
+const options = {
+    entryPoints: [path.resolve(__dirname, "../src/index.js")],
+    bundle: true,
+    format: "iife",
+    platform: "browser",
+    target: ["es2022"],
+    sourcemap: true,
+    minify: isProd,
+    legalComments: "none",
+    banner: {
+        js: `/*! Wikiplus - ${VERSION} */`,
+    },
+    outfile: path.resolve(__dirname, "../dist", isProd ? "Main.js" : "Main.development.js"),
+    plugins: [inlineCssPlugin(isProd)],
+};
+
+(async () => {
+    if (isWatch) {
+        const ctx = await esbuild.context(options);
+        await ctx.watch();
+        console.log("Watching for changes...");
+    } else {
+        await esbuild.build(options);
+        console.log(`Built ${path.relative(process.cwd(), options.outfile)}`);
+    }
+})().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});
