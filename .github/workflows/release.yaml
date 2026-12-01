@@ -1,0 +1,171 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to bump (e.g. 4.2.0 or patch/minor/major). Leave empty to release current package.json version.'
+        required: false
+        default: ''
+        type: string
+      publish_npm:
+        description: 'Publish wikiplus-core to npm (requires npm Trusted Publishing or NPM_TOKEN)'
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: 'Mark GitHub Release as prerelease'
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: 'Run build & validation only (do not push, release, or publish)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow_ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    name: Release ${{ inputs.version || 'current' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify target branch
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/dev' }}
+        run: |
+          echo "::error::Releases must be triggered from the dev branch (current: ${GITHUB_REF}). Use dry_run for testing on other branches."
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          show-progress: false
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies
+        uses: AnnAngela/cached_node-modules@v6.0.1
+
+      - name: Resolve & bump version
+        id: bump
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          BUMPED="false"
+
+          if [ -n "$VERSION_INPUT" ] && [ "$VERSION_INPUT" != "$CURRENT_VERSION" ]; then
+            npm version "$VERSION_INPUT" --no-git-tag-version
+            NEW_VERSION=$(node -p "require('./package.json').version")
+
+            NEW_VERSION="$NEW_VERSION" node -e '
+              const fs = require("fs");
+              const file = "src/utils/constants.js";
+              const content = fs.readFileSync(file, "utf8");
+              const pattern = /(version\s*=\s*")([^"]+)(";)/;
+              if (!pattern.test(content)) {
+                throw new Error("Could not find version field in src/utils/constants.js");
+              }
+              fs.writeFileSync(file, content.replace(pattern, `$1${process.env.NEW_VERSION}$3`));
+            '
+            BUMPED="true"
+          else
+            NEW_VERSION="$CURRENT_VERSION"
+            NEW_VERSION="$NEW_VERSION" node -e '
+              const fs = require("fs");
+              const content = fs.readFileSync("src/utils/constants.js", "utf8");
+              const match = content.match(/version\s*=\s*"([^"]+)"/);
+              if (!match || match[1] !== process.env.NEW_VERSION) {
+                throw new Error(
+                  `Version mismatch: package.json is ${process.env.NEW_VERSION}, src/utils/constants.js is ${match ? match[1] : "unknown"}`
+                );
+              }
+            '
+          fi
+
+          if git rev-parse "refs/tags/${NEW_VERSION}" >/dev/null 2>&1; then
+            echo "::error::Tag ${NEW_VERSION} already exists."
+            exit 1
+          fi
+
+          echo "version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "bumped=${BUMPED}" >> "$GITHUB_OUTPUT"
+          echo "Release version: ${NEW_VERSION} (bumped=${BUMPED})"
+
+      - name: Run ESLint
+        run: npx eslint src build
+
+      - name: Validate language JSON files
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            for (const f of fs.readdirSync("languages").filter((x) => x.endsWith(".json"))) {
+              JSON.parse(fs.readFileSync(path.join("languages", f), "utf8"));
+            }
+          '
+
+      - name: Build production bundle
+        run: |
+          rm -rf dist
+          npm run build
+
+      - name: Verify build output & npm package contents
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          test -s dist/Main.js && test -s dist/Main.js.map
+          grep -q "Wikiplus - ${NEW_VERSION}" dist/Main.js
+          npm pack --dry-run
+
+      - name: Commit, tag, and push
+        if: ${{ !inputs.dry_run }}
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.version }}
+          BUMPED: ${{ steps.bump.outputs.bumped }}
+        run: |
+          if [ "${BUMPED}" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json src/utils/constants.js
+            git commit -m "chore(release): ${NEW_VERSION}"
+            git push origin HEAD:dev
+          fi
+          git tag "${NEW_VERSION}"
+          git push origin "${NEW_VERSION}"
+
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_VERSION: ${{ steps.bump.outputs.version }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          ARGS=("${NEW_VERSION}" "dist/Main.js" "dist/Main.js.map" "--title" "${NEW_VERSION}" "--generate-notes")
+          if [ "${IS_PRERELEASE}" = "true" ]; then
+            ARGS+=("--prerelease")
+          fi
+          gh release create "${ARGS[@]}"
+
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run && inputs.publish_npm }}
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NPM_TOKEN:-}" ]; then
+            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}"
+          fi
+          npm publish --provenance --access public
