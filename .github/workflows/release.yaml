@@ -36,6 +36,9 @@ jobs:
   release:
     name: Release ${{ inputs.version || 'current' }}
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Verify target branch
         if: ${{ !inputs.dry_run && github.ref != 'refs/heads/dev' }}
@@ -57,7 +60,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        uses: AnnAngela/cached_node-modules@v6.0.1
+        run: npm ci
 
       - name: Resolve & bump version
         id: bump
@@ -65,48 +68,40 @@ jobs:
           VERSION_INPUT: ${{ inputs.version }}
         run: |
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          BUMPED="false"
-
           if [ -n "$VERSION_INPUT" ] && [ "$VERSION_INPUT" != "$CURRENT_VERSION" ]; then
-            npm version "$VERSION_INPUT" --no-git-tag-version
-            NEW_VERSION=$(node -p "require('./package.json').version")
-
-            NEW_VERSION="$NEW_VERSION" node -e '
-              const fs = require("fs");
-              const file = "src/utils/constants.js";
-              const content = fs.readFileSync(file, "utf8");
-              const pattern = /(version\s*=\s*")([^"]+)(";)/;
-              if (!pattern.test(content)) {
-                throw new Error("Could not find version field in src/utils/constants.js");
-              }
-              fs.writeFileSync(file, content.replace(pattern, `$1${process.env.NEW_VERSION}$3`));
-            '
-            BUMPED="true"
-          else
-            NEW_VERSION="$CURRENT_VERSION"
-            NEW_VERSION="$NEW_VERSION" node -e '
-              const fs = require("fs");
-              const content = fs.readFileSync("src/utils/constants.js", "utf8");
-              const match = content.match(/version\s*=\s*"([^"]+)"/);
-              if (!match || match[1] !== process.env.NEW_VERSION) {
-                throw new Error(
-                  `Version mismatch: package.json is ${process.env.NEW_VERSION}, src/utils/constants.js is ${match ? match[1] : "unknown"}`
-                );
-              }
-            '
+            npm version --no-git-tag-version -- "$VERSION_INPUT"
           fi
+          NEW_VERSION=$(node -p "require('./package.json').version")
+          git check-ref-format "refs/tags/$NEW_VERSION"
 
-          if git rev-parse "refs/tags/${NEW_VERSION}" >/dev/null 2>&1; then
-            echo "::error::Tag ${NEW_VERSION} already exists."
-            exit 1
+          CURRENT_VERSION="$CURRENT_VERSION" NEW_VERSION="$NEW_VERSION" node -e '
+            const fs = require("node:fs");
+            const { CURRENT_VERSION, NEW_VERSION } = process.env;
+            const lock = require("./package-lock.json");
+            if (lock.version !== NEW_VERSION || lock.packages?.[""]?.version !== NEW_VERSION) {
+              throw new Error("package-lock.json does not match package.json");
+            }
+            const file = "src/utils/constants.js";
+            const content = fs.readFileSync(file, "utf8");
+            const pattern = /^(\s*version\s*=\s*")([^"]+)(";)/m;
+            const match = content.match(pattern);
+            if (!match || match[2] !== CURRENT_VERSION) {
+              throw new Error("src/utils/constants.js does not match the original package version");
+            }
+            if (CURRENT_VERSION !== NEW_VERSION) {
+              fs.writeFileSync(file, content.replace(pattern, (_, start, old, end) => start + NEW_VERSION + end));
+            }
+          '
+
+          BUMPED=false
+          if [ "$NEW_VERSION" != "$CURRENT_VERSION" ]; then
+            BUMPED=true
           fi
-
-          echo "version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "bumped=${BUMPED}" >> "$GITHUB_OUTPUT"
-          echo "Release version: ${NEW_VERSION} (bumped=${BUMPED})"
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
 
       - name: Run ESLint
-        run: npx eslint src build
+        run: npm exec --no -- eslint src build
 
       - name: Validate language JSON files
         run: |
@@ -124,12 +119,53 @@ jobs:
           npm run build
 
       - name: Verify build output & npm package contents
+        id: pack
         env:
           NEW_VERSION: ${{ steps.bump.outputs.version }}
         run: |
-          test -s dist/Main.js && test -s dist/Main.js.map
-          grep -q "Wikiplus - ${NEW_VERSION}" dist/Main.js
-          npm pack --dry-run
+          test -s dist/Main.js
+          test -s dist/Main.js.map
+          grep -Fq "/*! Wikiplus - $NEW_VERSION */" dist/Main.js
+
+          PACK_DIR=$(mktemp -d)
+          npm pack --pack-destination "$PACK_DIR" --json > "$PACK_DIR/pack.json"
+          PACK_DIR="$PACK_DIR" node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const { GITHUB_OUTPUT, NEW_VERSION, PACK_DIR } = process.env;
+            const [pack] = JSON.parse(fs.readFileSync(path.join(PACK_DIR, "pack.json"), "utf8"));
+            const files = new Set(pack.files.map((file) => file.path));
+            if (pack.version !== NEW_VERSION || !files.has("dist/Main.js") || !files.has("dist/Main.js.map")) {
+              throw new Error("The npm package is missing the expected version or bundle files");
+            }
+            fs.appendFileSync(GITHUB_OUTPUT, `tarball=${path.join(PACK_DIR, pack.filename)}\nintegrity=${pack.integrity}\n`);
+          '
+
+      - name: Check npm package version
+        if: ${{ !inputs.dry_run && inputs.publish_npm }}
+        id: npm
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.version }}
+          EXPECTED_INTEGRITY: ${{ steps.pack.outputs.integrity }}
+        run: |
+          node -e '
+            (async () => {
+              const { appendFileSync } = require("node:fs");
+              const { name } = require("./package.json");
+              const { NEW_VERSION, EXPECTED_INTEGRITY, GITHUB_OUTPUT } = process.env;
+              const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(NEW_VERSION)}`);
+              if (response.status === 404) return;
+              if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status}`);
+              const { dist } = await response.json();
+              if (dist?.integrity !== EXPECTED_INTEGRITY) {
+                throw new Error(`${name}@${NEW_VERSION} is already published with different contents`);
+              }
+              appendFileSync(GITHUB_OUTPUT, "published=true\n");
+            })().catch((error) => {
+              console.error(error.message);
+              process.exitCode = 1;
+            });
+          '
 
       - name: Commit, tag, and push
         if: ${{ !inputs.dry_run }}
@@ -137,35 +173,67 @@ jobs:
           NEW_VERSION: ${{ steps.bump.outputs.version }}
           BUMPED: ${{ steps.bump.outputs.bumped }}
         run: |
-          if [ "${BUMPED}" = "true" ]; then
+          TAG_REF="refs/tags/$NEW_VERSION"
+          if [ "$BUMPED" = "true" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package.json package-lock.json src/utils/constants.js
-            git commit -m "chore(release): ${NEW_VERSION}"
-            git push origin HEAD:dev
+            git commit -m "chore(release): $NEW_VERSION"
           fi
-          git tag "${NEW_VERSION}"
-          git push origin "${NEW_VERSION}"
+
+          if git show-ref --verify --quiet "$TAG_REF"; then
+            # A rerun may find the commit and tag already pushed by the previous attempt.
+            if [ "$BUMPED" = "true" ] &&
+                [ "$(git rev-parse "${TAG_REF}^1")" = "$GITHUB_SHA" ] &&
+                [ "$(git rev-parse "${TAG_REF}^{tree}")" = "$(git rev-parse 'HEAD^{tree}')" ]; then
+              exit 0
+            fi
+            if [ "$BUMPED" = "false" ] &&
+                [ "$(git rev-parse "${TAG_REF}^{commit}")" = "$GITHUB_SHA" ]; then
+              exit 0
+            fi
+            echo "::error::Tag $NEW_VERSION already points to a different release commit."
+            exit 1
+          fi
+
+          git tag -- "$NEW_VERSION"
+          git push --atomic origin HEAD:refs/heads/dev "$TAG_REF"
 
       - name: Create GitHub Release
         if: ${{ !inputs.dry_run }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           NEW_VERSION: ${{ steps.bump.outputs.version }}
           IS_PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          ARGS=("${NEW_VERSION}" "dist/Main.js" "dist/Main.js.map" "--title" "${NEW_VERSION}" "--generate-notes")
-          if [ "${IS_PRERELEASE}" = "true" ]; then
-            ARGS+=("--prerelease")
+          release_draft=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" |
+            jq -r --arg tag "$NEW_VERSION" '.[] | select(.tag_name == $tag) | .draft')
+          if [ "$release_draft" = "false" ]; then
+            exit 0
           fi
-          gh release create "${ARGS[@]}"
+          if [ -z "$release_draft" ]; then
+            ARGS=(--draft --verify-tag --title "$NEW_VERSION" --generate-notes)
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              ARGS+=(--prerelease)
+            fi
+            gh release create "$NEW_VERSION" "${ARGS[@]}"
+          fi
+          gh release upload "$NEW_VERSION" dist/Main.js dist/Main.js.map --clobber
+          gh release edit "$NEW_VERSION" --draft=false
 
       - name: Publish to npm
-        if: ${{ !inputs.dry_run && inputs.publish_npm }}
+        if: ${{ !inputs.dry_run && inputs.publish_npm && steps.npm.outputs.published != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          NEW_VERSION: ${{ steps.bump.outputs.version }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
         run: |
           if [ -n "${NPM_TOKEN:-}" ]; then
-            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}"
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
           fi
-          npm publish --provenance --access public
+          ARGS=(--provenance --access public --registry https://registry.npmjs.org)
+          if [ "$IS_PRERELEASE" = "true" ] || [[ "${NEW_VERSION%%+*}" == *-* ]]; then
+            ARGS+=(--tag next)
+          fi
+          npm publish "$TARBALL" "${ARGS[@]}"
