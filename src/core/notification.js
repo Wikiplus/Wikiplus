@@ -10,7 +10,7 @@ class Notification {
             $("<div>")
                 .addClass("MoeNotification-notice")
                 .addClass("MoeNotification-notice-" + type)
-                .append("<span>" + text + "</span>")
+                .append("<span>" + text + "</span>"),
         );
         $("#MoeNotification").find(".MoeNotification-notice").last().fadeIn(300);
         this.bind();
@@ -70,7 +70,7 @@ class Notification {
                 $(this).fadeOut("fast", function () {
                     $(this).remove();
                 });
-            }
+            },
         );
     }
 }
