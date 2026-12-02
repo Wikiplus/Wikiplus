@@ -1,0 +1,4 @@
+paths-ignore:
+  - statistics/Public/js/jquery.js
+  - statistics/Public/js/material.js
+  - statistics/Public/js/material.min.js
