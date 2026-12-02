@@ -214,6 +214,8 @@ $(async () => {
         });
     };
 
+    await mw.loader.using("mediawiki.util");
+
     UI.insertTopQuickEditEntry(handleQuickEditButtonClicked);
     UI.insertSectionQuickEditEntries(handleQuickEditButtonClicked);
     UI.insertLinkEditEntries(handleQuickEditButtonClicked);
