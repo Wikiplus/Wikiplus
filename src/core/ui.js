@@ -229,7 +229,7 @@ class UI {
                 if (!parsed || !parsed.section || !parsed.title) {
                     throw new Error("fail_to_init_quickedit");
                 }
-                const sectionNumber = parsed.section.replace(/T-/gi, ""); // embedded pages use T-series section number
+                const sectionNumber = parsed.section;
                 const sectionTargetName = parsed.title;
                 const cloneNode = $(this).prev().clone();
                 cloneNode.find(".mw-headline-number").remove();

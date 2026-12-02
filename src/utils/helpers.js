@@ -35,21 +35,25 @@ export function parseEditUrl(url, articlePath) {
     const section = parsed.searchParams.get("section") ?? parsed.searchParams.get("vesection");
     let title = parsed.searchParams.get("title");
     if (!title && articlePath) {
-        const escapedPath = articlePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const pattern = escapedPath.replace("\\$1", "(.+)");
-        const match = new RegExp(`^${pattern}$`).exec(parsed.pathname);
-        if (match) {
-            try {
-                title = decodeURIComponent(match[1]);
-            } catch {
-                title = match[1];
+        try {
+            const template = new URL(articlePath, location.href);
+            if (template.origin === parsed.origin && template.pathname.includes("$1")) {
+                const escapedPath = template.pathname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const pattern = escapedPath.replace("\\$1", "(.+)");
+                const match = new RegExp(`^${pattern}$`).exec(parsed.pathname);
+                if (match) {
+                    title = match[1];
+                    title = decodeURIComponent(title);
+                }
             }
+        } catch {
+            // Keep the original title if decoding fails.
         }
     }
     return {
         action,
         title,
-        section,
+        section: section?.replace(/^T-/i, "") ?? null,
         origin: parsed.origin,
     };
 }
