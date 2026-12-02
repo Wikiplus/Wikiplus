@@ -3,8 +3,9 @@ const path = require("path");
 const esbuild = require("esbuild");
 
 const { version: VERSION } = require("../package.json");
-// Lower modern syntax while staying within esbuild's Safari destructuring support.
-const target = ["es2017", "safari14.1", "ios14.5"];
+// Target ES2022 and widely deployed browsers (covers Win7 Chrome 109 / Edge 109 /
+// Firefox 115 ESR, HarmonyOS 4.x Chromium 99, Sogou/QQ Chromium 94+, and iOS 15.4+).
+const target = ["es2022", "chrome94", "firefox100", "safari15.4", "ios15.4"];
 
 const isWatch = process.argv.includes("--watch");
 const isProd = !isWatch && !process.argv.includes("--dev");
