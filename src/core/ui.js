@@ -88,14 +88,13 @@ class UI {
                     .addClass("toggle-list-item")
                     .append(
                         $("<a>")
-                            .attr("href", "javascript:void(0);")
-                            .addClass("toggle-list-item__anchor")
+                            .addClass("mw-ui-icon mw-ui-icon-before toggle-list-item__anchor")
                             .append(
                                 $("<span>")
-                                    .addClass("cdx-icon cdx-icon--medium Wikiplus-Minerva-Icon")
-                                    .attr("aria-hidden", "true"),
-                            )
-                            .append($("<span>").addClass("toggle-list-item__label").text(text)),
+                                    .attr("href", "javascript:void(0);")
+                                    .addClass("toggle-list-item__label")
+                                    .text(text),
+                            ),
                     );
                 break;
             }

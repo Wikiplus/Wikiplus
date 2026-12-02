@@ -192,7 +192,8 @@
     min-height: 32px;
     box-sizing: border-box;
 }
-.skin-minerva .Wikiplus-Minerva-Icon {
+.skin-minerva .Wikiplus-Minerva-Icon,
+.skin-minerva :is(#Wikiplus-Settings-Intro, #Wikiplus-SR-Intro) a::before {
     display: inline-block;
     flex-shrink: 0;
     width: 20px;
@@ -205,15 +206,24 @@
     -webkit-mask-size: contain;
     mask-size: contain;
 }
+.skin-minerva :is(#Wikiplus-Settings-Intro, #Wikiplus-SR-Intro) a::before {
+    content: "";
+    position: static;
+    margin-inline-end: 8px;
+    vertical-align: middle;
+}
+.skin-minerva :is(#Wikiplus-Settings-Intro, #Wikiplus-SR-Intro) a > .minerva-icon {
+    display: none;
+}
 .skin-minerva .Wikiplus-Minerva-EditIcon {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='m16.77 8 1.94-2a1 1 0 000-1.41l-3.34-3.3a1 1 0 00-1.41 0L12 3.23zM1 14.25V19h4.75l9.96-9.96-4.75-4.75z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='m16.77 8 1.94-2a1 1 0 000-1.41l-3.34-3.3a1 1 0 00-1.41 0L12 3.23zM1 14.25V19h4.75l9.96-9.96-4.75-4.75z'/%3E%3C/svg%3E");
 }
-.skin-minerva #Wikiplus-Settings-Intro .Wikiplus-Minerva-Icon {
+.skin-minerva #Wikiplus-Settings-Intro a::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg transform='translate(10 10)'%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(45)'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(90)'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(135)'/%3E%3C/g%3E%3Cpath d='M10 2.5a7.5 7.5 0 000 15 7.5 7.5 0 000-15v4a3.5 3.5 0 010 7 3.5 3.5 0 010-7'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg transform='translate(10 10)'%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(45)'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(90)'/%3E%3Cpath d='M1.5-10h-3l-1 6.5h5m0 7h-5l1 6.5h3' transform='rotate(135)'/%3E%3C/g%3E%3Cpath d='M10 2.5a7.5 7.5 0 000 15 7.5 7.5 0 000-15v4a3.5 3.5 0 010 7 3.5 3.5 0 010-7'/%3E%3C/svg%3E");
 }
-.skin-minerva #Wikiplus-SR-Intro .Wikiplus-Minerva-Icon {
+.skin-minerva #Wikiplus-SR-Intro a::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M5 1a2 2 0 00-2 2v1c0 5 2 8 7 8V9l5 4-5 4v-3c-3.18 0-5.51-.85-7-2.68V17a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M5 1a2 2 0 00-2 2v1c0 5 2 8 7 8V9l5 4-5 4v-3c-3.18 0-5.51-.85-7-2.68V17a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z'/%3E%3C/svg%3E");
 }
