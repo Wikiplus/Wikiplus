@@ -93,8 +93,8 @@ class UI {
                                 $("<span>")
                                     .attr("href", "javascript:void(0);")
                                     .addClass("toggle-list-item__label")
-                                    .text(text)
-                            )
+                                    .text(text),
+                            ),
                     );
                 break;
             }
@@ -145,7 +145,7 @@ class UI {
     insertSettingsPanelButton(onClick = () => {}) {
         const button = this.addFunctionButton(
             i18n.translate("wikiplus_settings"),
-            "Wikiplus-Settings-Intro"
+            "Wikiplus-Settings-Intro",
         );
         if (button) {
             button.on("click", onClick);
@@ -169,7 +169,7 @@ class UI {
                 topBtn
                     .find("a")
                     .addClass(
-                        "mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 mw-ui-icon-with-label-desktop"
+                        "mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 mw-ui-icon-with-label-desktop",
                     )
                     .css("vertical-align", "middle");
                 break;
@@ -208,11 +208,11 @@ class UI {
                 ? $("<span>").append(
                       $("<a>")
                           .addClass(
-                              "Wikiplus-Edit-SectionBtn mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 edit-page mw-ui-icon-flush-right"
+                              "Wikiplus-Edit-SectionBtn mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 edit-page mw-ui-icon-flush-right",
                           )
                           .css("margin-left", "0.75em")
                           .attr("href", "javascript:void(0)")
-                          .attr("title", i18n.translate("quickedit_sectionbtn"))
+                          .attr("title", i18n.translate("quickedit_sectionbtn")),
                   )
                 : $("<span>")
                       .append($("<span>").addClass("mw-editsection-divider").text(" | "))
@@ -220,7 +220,7 @@ class UI {
                           $("<a>")
                               .addClass("Wikiplus-Edit-SectionBtn")
                               .attr("href", "javascript:void(0)")
-                              .text(i18n.translate("quickedit_sectionbtn"))
+                              .text(i18n.translate("quickedit_sectionbtn")),
                       );
         $(".mw-editsection").each(function (i) {
             try {
@@ -274,7 +274,7 @@ class UI {
                                 targetPageName: params.title,
                                 sectionNumber: params.section ?? -1,
                             });
-                        })
+                        }),
                 );
             }
         });
@@ -311,7 +311,7 @@ class UI {
             .append(
                 $("<a>")
                     .attr("href", "#Wikiplus-Quickedit")
-                    .text(`${i18n.translate("goto_editbox")}`)
+                    .text(`${i18n.translate("goto_editbox")}`),
             ); // 到编辑框
         const inputBox = $("<textarea>").attr("id", "Wikiplus-Quickedit"); // 主编辑框
         const previewBox = $("<div>").attr("id", "Wikiplus-Quickedit-Preview-Output"); // 预览输出
@@ -329,7 +329,7 @@ class UI {
             .append(
                 $("<label>")
                     .attr("for", "Wikiplus-Quickedit-MinorEdit")
-                    .text(`${i18n.translate("mark_minoredit")}(Ctrl+Shift+S)`)
+                    .text(`${i18n.translate("mark_minoredit")}(Ctrl+Shift+S)`),
             )
             .css({ margin: "5px 5px 5px -3px", display: "inline" });
         // DOM定义结束
@@ -342,7 +342,7 @@ class UI {
             $("<br>"),
             isMinorEdit,
             editSubmitBtn,
-            previewSubmitBtn
+            previewSubmitBtn,
         );
         this.createDialogBox(title, editBody, 1000, () => {
             $("#Wikiplus-Quickedit").val(content);
@@ -365,7 +365,7 @@ class UI {
             const result = await onParse(wikiText);
             $("#Wikiplus-Quickedit-Preview-Output").fadeOut("100", function () {
                 $("#Wikiplus-Quickedit-Preview-Output").html(
-                    '<hr><div class="mw-body-content">' + result + "</div><hr>"
+                    '<hr><div class="mw-body-content">' + result + "</div><hr>",
                 );
                 $("#Wikiplus-Quickedit-Preview-Output").fadeIn("100");
                 $("#Wikiplus-Quickedit-Preview-Submit").prop("disabled", false);
@@ -384,7 +384,7 @@ class UI {
             };
             // 准备编辑 禁用按钮 执行动画
             $(
-                "#Wikiplus-Quickedit-Submit,#Wikiplus-Quickedit,#Wikiplus-Quickedit-Preview-Submit"
+                "#Wikiplus-Quickedit-Submit,#Wikiplus-Quickedit,#Wikiplus-Quickedit-Preview-Submit",
             ).attr("disabled", "disabled");
             $("html, body").animate({ scrollTop: self.scrollTop }, 200);
             $("#Wikiplus-Quickedit-Preview-Output").fadeOut(100, function () {
@@ -410,7 +410,7 @@ class UI {
                 $(".Wikiplus-Banner").html(e.message);
             } finally {
                 $(
-                    "#Wikiplus-Quickedit-Submit,#Wikiplus-Quickedit,#Wikiplus-Quickedit-Preview-Submit"
+                    "#Wikiplus-Quickedit-Submit,#Wikiplus-Quickedit,#Wikiplus-Quickedit-Preview-Submit",
                 ).prop("disabled", false);
             }
         });
@@ -426,7 +426,7 @@ class UI {
                     e.preventDefault();
                     e.stopPropagation();
                 }
-            }
+            },
         );
         //Esc退出
         if (escExit) {
@@ -482,7 +482,7 @@ class UI {
             const title = $("#Wikiplus-SR-Title").val();
             const summary = $("#Wikiplus-SR-Summary").val();
             $(".Wikiplus-InterBox-Content").html(
-                `<div class="Wikiplus-Banner">${i18n.translate("submitting_edit")}</div>`
+                `<div class="Wikiplus-Banner">${i18n.translate("submitting_edit")}</div>`,
             );
             try {
                 await onEdit({
@@ -507,8 +507,8 @@ class UI {
                     continueBtn.on("click", async () => {
                         $(".Wikiplus-InterBox-Content").html(
                             `<div class="Wikiplus-Banner">${i18n.translate(
-                                "submitting_edit"
-                            )}</div>`
+                                "submitting_edit",
+                            )}</div>`,
                         );
                         try {
                             await onEdit({
@@ -572,10 +572,10 @@ class UI {
                 } else {
                     $("#Wikiplus-Setting-Input").attr(
                         "placeholder",
-                        i18n.translate("wikiplus_settings_placeholder")
+                        i18n.translate("wikiplus_settings_placeholder"),
                     );
                 }
-            }
+            },
         );
         applyBtn.on("click", async () => {
             const savedBanner = $("<div>")

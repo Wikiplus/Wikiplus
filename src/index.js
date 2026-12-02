@@ -162,14 +162,14 @@ $(async () => {
                             content = `/* #REDIRECT */mw.loader.load("${location.protocol}//${
                                 location.host
                             }${Constants.scriptPath}/index.php?title=${mw.util.wikiUrlencode(
-                                currentPageName
+                                currentPageName,
                             )}&action=raw&ctype=text/javascript");`;
                             break;
                         case "css":
                             content = `/* #REDIRECT */@import url(${location.protocol}//${
                                 location.host
                             }${Constants.scriptPath}/index.php?title=${mw.util.wikiUrlencode(
-                                currentPageName
+                                currentPageName,
                             )}&action=raw&ctype=text/css);`;
                             break;
                         case "Scribunto":
