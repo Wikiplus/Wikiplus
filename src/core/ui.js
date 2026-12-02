@@ -88,13 +88,14 @@ class UI {
                     .addClass("toggle-list-item")
                     .append(
                         $("<a>")
-                            .addClass("mw-ui-icon mw-ui-icon-before toggle-list-item__anchor")
+                            .attr("href", "javascript:void(0);")
+                            .addClass("toggle-list-item__anchor")
                             .append(
                                 $("<span>")
-                                    .attr("href", "javascript:void(0);")
-                                    .addClass("toggle-list-item__label")
-                                    .text(text),
-                            ),
+                                    .addClass("cdx-icon cdx-icon--medium Wikiplus-Minerva-Icon")
+                                    .attr("aria-hidden", "true"),
+                            )
+                            .append($("<span>").addClass("toggle-list-item__label").text(text)),
                     );
                 break;
             }
@@ -164,14 +165,38 @@ class UI {
         topBtn.append(topBtnLink);
         switch (Constants.skin) {
             case "minerva": {
+                const topBtnLabel = i18n.translate("quickedit_topbtn");
                 topBtn.css({ "align-items": "center", display: "flex" });
-                topBtn.find("span").addClass("page-actions-menu__list-item");
-                topBtn
-                    .find("a")
+                topBtnLink
+                    .empty()
                     .addClass(
-                        "mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 mw-ui-icon-with-label-desktop",
+                        "cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only",
                     )
-                    .css("vertical-align", "middle");
+                    .attr({
+                        "aria-label": topBtnLabel,
+                        title: topBtnLabel,
+                    })
+                    .css("vertical-align", "middle")
+                    .append(
+                        $("<span>")
+                            .addClass(
+                                "cdx-icon cdx-icon--medium Wikiplus-Minerva-Icon Wikiplus-Minerva-EditIcon",
+                            )
+                            .attr("aria-hidden", "true"),
+                    )
+                    .append(
+                        $("<span>")
+                            .addClass("page-actions-menu__list-item")
+                            .css({
+                                position: "absolute",
+                                width: "1px",
+                                height: "1px",
+                                overflow: "hidden",
+                                clip: "rect(0, 0, 0, 0)",
+                                "white-space": "nowrap",
+                            })
+                            .text(topBtnLabel),
+                    );
                 break;
             }
             case "vector-2022": {
@@ -208,11 +233,19 @@ class UI {
                 ? $("<span>").append(
                       $("<a>")
                           .addClass(
-                              "Wikiplus-Edit-SectionBtn mw-ui-icon mw-ui-icon-element mw-ui-icon-wikimedia-edit-base20 edit-page mw-ui-icon-flush-right",
+                              "Wikiplus-Edit-SectionBtn edit-page cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--icon-only",
                           )
                           .css("margin-left", "0.75em")
                           .attr("href", "javascript:void(0)")
-                          .attr("title", i18n.translate("quickedit_sectionbtn")),
+                          .attr("aria-label", i18n.translate("quickedit_sectionbtn"))
+                          .attr("title", i18n.translate("quickedit_sectionbtn"))
+                          .append(
+                              $("<span>")
+                                  .addClass(
+                                      "cdx-icon cdx-icon--medium Wikiplus-Minerva-Icon Wikiplus-Minerva-EditIcon",
+                                  )
+                                  .attr("aria-hidden", "true"),
+                          ),
                   )
                 : $("<span>")
                       .append($("<span>").addClass("mw-editsection-divider").text(" | "))
