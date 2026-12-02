@@ -183,8 +183,18 @@
     margin: 20px;
     width: 60%;
 }
+.skin-minerva #Wikiplus-Edit-TopBtn a,
+.skin-minerva .Wikiplus-Edit-SectionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    box-sizing: border-box;
+}
 .skin-minerva .Wikiplus-Minerva-Icon {
     display: inline-block;
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
     background-color: currentColor;
