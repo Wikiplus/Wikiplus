@@ -98,7 +98,7 @@ class Page {
             return "";
         }
         const sec = section === -1 ? "" : section;
-        if (Object.hasOwn(this.sectionCache, sec)) {
+        if (Object.prototype.hasOwnProperty.call(this.sectionCache, sec)) {
             return this.sectionCache[sec];
         }
         const wikiText = await Wiki.getWikiText({
