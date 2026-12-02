@@ -88,11 +88,11 @@ class UI {
             $(".more-actions-list").first().append(button);
             return $(`#${id}`);
         }
+        const [primaryPortlet, fallbackPortlet] =
+            Constants.skin === "minerva" ? ["p-tb", "p-cactions"] : ["p-cactions", "p-tb"];
         const node =
-            Constants.skin === "minerva"
-                ? mw.util.addPortletLink("p-tb", "javascript:void(0);", text, id)
-                : mw.util.addPortletLink("p-cactions", "javascript:void(0);", text, id) ||
-                  mw.util.addPortletLink("p-tb", "javascript:void(0);", text, id);
+            mw.util.addPortletLink(primaryPortlet, "#", text, id) ||
+            mw.util.addPortletLink(fallbackPortlet, "#", text, id);
         if (node) {
             return $(node);
         }

@@ -214,12 +214,19 @@ $(async () => {
         });
     };
 
-    await mw.loader.using("mediawiki.util");
-
     UI.insertTopQuickEditEntry(handleQuickEditButtonClicked);
     UI.insertSectionQuickEditEntries(handleQuickEditButtonClicked);
     UI.insertLinkEditEntries(handleQuickEditButtonClicked);
+    UI.bindPreloadEvents(handlePreload);
+
+    if (Constants.skin !== "moeskin") {
+        try {
+            await mw.loader.using("mediawiki.util");
+        } catch {
+            Log.info(i18n.translate("cant_add_funcbtn"));
+            return;
+        }
+    }
     UI.insertSimpleRedirectButton(handleSimpleRedirectButtonClicked);
     UI.insertSettingsPanelButton(handleSettingsButtonClicked);
-    UI.bindPreloadEvents(handlePreload);
 });
