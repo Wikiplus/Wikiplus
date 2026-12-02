@@ -93,16 +93,33 @@ class Wiki {
      * @return {Promise<string>} wikitext内容
      */
     async getWikiText({ section, revisionId }) {
+        if (!revisionId) {
+            return "";
+        }
+        const params = {
+            action: "query",
+            prop: "revisions",
+            rvprop: "content",
+            rvslots: "main",
+            format: "json",
+            formatversion: "2",
+            revids: revisionId,
+        };
+        if (section !== "" && section !== undefined && section !== null && section !== -1) {
+            params.rvsection = section;
+        }
+        let response;
         try {
-            const response = await (
-                await fetch(
-                    `${location.protocol}//${location.host}${Constants.scriptPath}/index.php?oldid=${revisionId}&section=${section}&action=raw`,
-                )
-            ).text();
-            return response;
+            response = await requests.get(params);
         } catch (e) {
             Log.error("fail_to_get_wikitext");
         }
+        const revision = response?.query?.pages?.[0]?.revisions?.[0];
+        const content = revision?.slots?.main?.content ?? revision?.content ?? revision?.["*"];
+        if (typeof content === "string") {
+            return content;
+        }
+        Log.error("fail_to_get_wikitext");
     }
     /**
      * 解析 Wikitext
