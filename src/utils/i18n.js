@@ -1,10 +1,11 @@
 import zh from "../../languages/zh-cn.json";
+import zhTw from "../../languages/zh-tw.json";
 import en from "../../languages/en-us.json";
 
 class I18n {
     language;
-    i18nData = {};
-    sessionUpdateLog = [];
+    i18nData = Object.create(null);
+    languageRetryAt = new Map();
     constructor() {
         let language;
         try {
@@ -15,23 +16,31 @@ class I18n {
         } catch {
             language = window?.navigator?.language || "en-us";
         }
-        this.language = String(language).toLowerCase();
-        // Preload 2 languages
+        const requestedLanguage = String(language).toLowerCase();
+        this.language = /^zh-(?:hk|mo|hant)(?:-|$)/.test(requestedLanguage)
+            ? "zh-tw"
+            : requestedLanguage;
+        // Preload the default languages and Traditional Chinese.
         this.i18nData["zh-cn"] = zh;
+        this.i18nData["zh-tw"] = zhTw;
         this.i18nData["en-us"] = en;
         // Merge with localStorage i18n cache
         try {
             const i18nCache = JSON.parse(localStorage.getItem("Wikiplus_i18nCache"));
             if (i18nCache && typeof i18nCache === "object") {
-                for (const key of Object.keys(i18nCache)) {
-                    if (key !== "zh-cn" && key !== "en-us") {
-                        this.i18nData[key] = i18nCache[key];
+                for (const [key, entries] of Object.entries(i18nCache)) {
+                    if (
+                        !(key in this.i18nData) &&
+                        entries &&
+                        typeof entries === "object" &&
+                        !Array.isArray(entries)
+                    ) {
+                        this.i18nData[key] = entries;
                     }
                 }
             }
         } catch {
-            // Fail to parse i18n cache, reset
-            localStorage.setItem("Wikiplus_i18nCache", "{}");
+            // A stale or unavailable cache can be ignored.
         }
     }
     resolveLanguage(language) {
@@ -41,15 +50,7 @@ class I18n {
         if (language in this.i18nData) {
             return language;
         }
-        if (language.startsWith("zh")) {
-            if (
-                language === "zh-tw" ||
-                language === "zh-hk" ||
-                language === "zh-mo" ||
-                language.startsWith("zh-hant")
-            ) {
-                return "zh-tw" in this.i18nData ? "zh-tw" : "zh-cn";
-            }
+        if (language === "zh" || language.startsWith("zh-")) {
             return "zh-cn";
         }
         if (language === "en" || language.startsWith("en-")) {
@@ -75,40 +76,51 @@ class I18n {
             this.loadLanguage(this.language);
         }
 
-        let result = String(
-            this.i18nData[resolvedLang]?.[key] ?? this.i18nData["en-us"]?.[key] ?? key,
-        );
+        const translation = this.i18nData[resolvedLang]?.[key];
+        let result = typeof translation === "string" ? translation : (en[key] ?? key);
 
         if (placeholders.length > 0) {
             placeholders.forEach((placeholder, index) => {
-                result = result.replace(`$${index + 1}`, placeholder);
+                result = result.replace(`$${index + 1}`, () => placeholder);
             });
         }
         return result;
     }
     async loadLanguage(language) {
-        if (!language || this.sessionUpdateLog.includes(language)) {
-            // Has been updated this session.
+        if (!language || Date.now() < (this.languageRetryAt.get(language) ?? 0)) {
             return;
         }
-        this.sessionUpdateLog.push(language);
+        // Suppress duplicate requests while loading or after a definitive response.
+        this.languageRetryAt.set(language, Infinity);
+        let entries;
         try {
-            const response = await (
-                await fetch(`https://wikiplus-app.com/languages/get.php?lang=${language}`)
-            ).json();
-            if (!response || typeof response !== "object" || !response.__language) {
+            const response = await fetch(
+                `https://wikiplus-app.com/languages/get.php?lang=${encodeURIComponent(language)}`,
+            );
+            if (response.status === 404) {
                 return;
             }
-            const nowVersion = localStorage.getItem("Wikiplus_LanguageVersion") || "000";
-            if (response.__version !== nowVersion || !(language in this.i18nData)) {
-                // Language get updated
-                console.info(`Update ${language} support to version ${response.__version}`);
-                this.i18nData[language] = response;
-                // Update localStorage cache
-                localStorage.setItem("Wikiplus_i18nCache", JSON.stringify(this.i18nData));
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            if (text.trim() === "?") {
+                return;
+            }
+            entries = JSON.parse(text);
+            if (!entries || entries.__language !== language) {
+                throw new Error("Invalid language response");
             }
         } catch {
-            // Unsupported language
+            // Retry transient failures on a later translation call.
+            this.languageRetryAt.set(language, Date.now() + 5000);
+            return;
+        }
+        this.i18nData[language] = entries;
+        try {
+            localStorage.setItem("Wikiplus_i18nCache", JSON.stringify(this.i18nData));
+        } catch {
+            // In-memory translations still work when storage is unavailable.
         }
     }
 }
