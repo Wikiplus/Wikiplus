@@ -94,8 +94,11 @@ class Page {
      * @param {string} config.revisionId
      */
     async getWikiText({ section = "" } = {}) {
+        if (!this.revisionId) {
+            return "";
+        }
         const sec = section === -1 ? "" : section;
-        if (this.sectionCache[sec]) {
+        if (Object.prototype.hasOwnProperty.call(this.sectionCache, sec)) {
             return this.sectionCache[sec];
         }
         const wikiText = await Wiki.getWikiText({
