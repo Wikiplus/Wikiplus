@@ -410,7 +410,7 @@ class UI {
                 const useTime = new Date().valueOf() - timer;
                 $("#Wikiplus-Quickedit-Preview-Output")
                     .find(".Wikiplus-Banner")
-                    .css("background", "rgba(6, 239, 92, 0.44)");
+                    .addClass("Wikiplus-Banner-success");
                 $("#Wikiplus-Quickedit-Preview-Output")
                     .find(".Wikiplus-Banner")
                     .text(`${i18n.translate("edit_success", [useTime.toString()])}`);
@@ -420,7 +420,7 @@ class UI {
                 }, 500);
             } catch (e) {
                 console.log(e);
-                $(".Wikiplus-Banner").css("background", "rgba(218, 142, 167, 0.65)");
+                $(".Wikiplus-Banner").addClass("Wikiplus-Banner-error");
                 $(".Wikiplus-Banner").html(e.message);
             } finally {
                 $(
@@ -508,7 +508,7 @@ class UI {
                 this.hideSimpleRedirectPanel(dialog);
                 onSuccess({ title });
             } catch (e) {
-                $(".Wikiplus-Banner").css("background", "rgba(218, 142, 167, 0.65)");
+                $(".Wikiplus-Banner").addClass("Wikiplus-Banner-error");
                 $(".Wikiplus-Banner").text(e.message);
                 if (e.code === "articleexists") {
                     $(".Wikiplus-InterBox-Content")
@@ -534,7 +534,7 @@ class UI {
                             this.hideSimpleRedirectPanel(dialog);
                             onSuccess({ title });
                         } catch (e) {
-                            $(".Wikiplus-Banner").css("background", "rgba(218, 142, 167, 0.65)");
+                            $(".Wikiplus-Banner").addClass("Wikiplus-Banner-error");
                             $(".Wikiplus-Banner").text(e.message);
                         }
                     });

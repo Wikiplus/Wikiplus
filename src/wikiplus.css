@@ -9,14 +9,40 @@
     margin-top: 5px;
     padding: revert;
 }
+@media screen {
+    html.skin-theme-clientpref-night .Wikiplus-InterBox {
+        --wikiplus-color-scheme: dark;
+        --wikiplus-text: var(--color-base, #eaecf0);
+        --wikiplus-surface: var(--background-color-neutral-subtle, #202122);
+        --wikiplus-field: var(--background-color-base, #101418);
+        --wikiplus-button: var(--background-color-interactive, #27292d);
+        --wikiplus-hover: var(--background-color-interactive--hover, #404244);
+        --wikiplus-border: var(--border-color-base, #72777d);
+        --wikiplus-success: var(--background-color-success-subtle, #173d2d);
+        --wikiplus-error: var(--background-color-error-subtle, #442325);
+    }
+}
+@media screen and (prefers-color-scheme: dark) {
+    html.skin-theme-clientpref-os .Wikiplus-InterBox {
+        --wikiplus-color-scheme: dark;
+        --wikiplus-text: var(--color-base, #eaecf0);
+        --wikiplus-surface: var(--background-color-neutral-subtle, #202122);
+        --wikiplus-field: var(--background-color-base, #101418);
+        --wikiplus-button: var(--background-color-interactive, #27292d);
+        --wikiplus-hover: var(--background-color-interactive--hover, #404244);
+        --wikiplus-border: var(--border-color-base, #72777d);
+        --wikiplus-success: var(--background-color-success-subtle, #173d2d);
+        --wikiplus-error: var(--background-color-error-subtle, #442325);
+    }
+}
 .Wikiplus-Btn {
     position: relative;
     float: left;
     margin: 3px 5px;
     padding: 3px 1em;
     width: auto;
-    background-color: #fff;
-    box-shadow: 0 1px 2px #aaa;
+    background-color: var(--wikiplus-button, #fff);
+    box-shadow: 0 1px 2px var(--wikiplus-border, #aaa);
     text-align: center;
     cursor: pointer;
 }
@@ -24,7 +50,7 @@
     position: relative;
     display: block;
     margin: 0;
-    color: #000;
+    color: var(--wikiplus-text, #000);
     text-decoration: none;
 }
 .Wikiplus-InterBox {
@@ -34,8 +60,10 @@
     padding: 20px 10px;
     width: 600px;
     min-height: 100px;
-    border: 1px rgba(161, 154, 220, 0.41) solid;
-    background-color: #edf9f7;
+    border: 1px solid var(--wikiplus-border, rgba(161, 154, 220, 0.41));
+    background-color: var(--wikiplus-surface, #edf9f7);
+    color: var(--wikiplus-text, inherit);
+    color-scheme: var(--wikiplus-color-scheme, inherit);
     user-select: none;
     -webkit-user-select: none;
     -moz-user-select: none;
@@ -47,7 +75,7 @@
     top: -8px;
     margin: 0;
     width: 100%;
-    border-bottom: 1px #6cf solid;
+    border-bottom: 1px solid var(--wikiplus-border, #6cf);
     text-align: left;
     font-size: 15px;
     line-height: 30px;
@@ -62,14 +90,14 @@
     float: right;
     margin: auto 3px;
     padding: 6px 12px;
-    border: 1px solid #dedede;
-    background-color: #fff;
+    border: 1px solid var(--wikiplus-border, #dedede);
+    background-color: var(--wikiplus-button, #fff);
     vertical-align: middle;
     text-align: center;
     cursor: pointer;
 }
 .Wikiplus-InterBox-Btn:hover {
-    background-color: #e8e8e8;
+    background-color: var(--wikiplus-hover, #e8e8e8);
 }
 .Wikiplus-InterBox-Close {
     position: absolute;
@@ -106,10 +134,16 @@
     margin: 0;
     padding: 10px 5px;
     min-height: 50px;
-    background: rgba(193, 222, 214, 0.51);
+    background-color: var(--wikiplus-button, rgba(193, 222, 214, 0.51));
     text-align: center;
     font-size: 30px;
     font-family: 微软雅黑;
+}
+.Wikiplus-Banner-success {
+    background-color: var(--wikiplus-success, rgba(6, 239, 92, 0.44));
+}
+.Wikiplus-Banner-error {
+    background-color: var(--wikiplus-error, rgba(218, 142, 167, 0.65));
 }
 .MoeNotification-notice {
     position: relative;
@@ -182,6 +216,37 @@
 .skin-minerva .Wikiplus-InterBox-Input {
     margin: 20px;
     width: 60%;
+}
+/* Syntax highlighting can replace the textarea with a separate editor. */
+@media screen {
+    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input, .CodeMirror.cm-s-default, .cm-editor) {
+        background-color: var(--wikiplus-field);
+        border-color: var(--wikiplus-border);
+        color: var(--wikiplus-text);
+    }
+    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-gutters, .cm-editor .cm-gutters) {
+        background-color: var(--wikiplus-surface);
+        border-color: var(--wikiplus-border);
+        color: var(--wikiplus-text);
+    }
+    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-cursor, .cm-editor .cm-cursor) {
+        border-left-color: var(--wikiplus-text);
+    }
+}
+@media screen and (prefers-color-scheme: dark) {
+    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input, .CodeMirror.cm-s-default, .cm-editor) {
+        background-color: var(--wikiplus-field);
+        border-color: var(--wikiplus-border);
+        color: var(--wikiplus-text);
+    }
+    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-gutters, .cm-editor .cm-gutters) {
+        background-color: var(--wikiplus-surface);
+        border-color: var(--wikiplus-border);
+        color: var(--wikiplus-text);
+    }
+    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-cursor, .cm-editor .cm-cursor) {
+        border-left-color: var(--wikiplus-text);
+    }
 }
 .skin-minerva #Wikiplus-Edit-TopBtn a,
 .skin-minerva .Wikiplus-Edit-SectionBtn {
