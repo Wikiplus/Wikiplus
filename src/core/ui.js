@@ -157,7 +157,7 @@ class UI {
      * Insert QuickEdit button besides page edit button.
      */
     insertTopQuickEditEntry(onClick) {
-        const topBtn = $("<li>").attr("id", "Wikiplus-Edit-TopBtn").attr("class", "mw-list-item collapsible");
+        const topBtn = $("<li>").attr("id", "Wikiplus-Edit-TopBtn").attr("class", "mw-list-item");
         const topBtnLink = $("<a>")
             .attr("href", "javascript:void(0)")
             .text(`${i18n.translate("quickedit_topbtn")}`);
@@ -179,6 +179,7 @@ class UI {
                 break;
             }
             case "vector": {
+                topBtn.addClass("collapsible");
                 topBtn.append($("<span>").append(topBtnLink));
                 break;
             }
