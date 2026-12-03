@@ -80,51 +80,23 @@ class UI {
      * @return {JQuery<HTMLElement>} button
      */
     addFunctionButton(text, id) {
-        let button;
-        switch (Constants.skin) {
-            case "minerva": {
-                button = $("<li>")
-                    .attr("id", id)
-                    .addClass("toggle-list-item")
-                    .append(
-                        $("<a>")
-                            .addClass("mw-ui-icon mw-ui-icon-before toggle-list-item__anchor")
-                            .append(
-                                $("<span>")
-                                    .attr("href", "javascript:void(0);")
-                                    .addClass("toggle-list-item__label")
-                                    .text(text),
-                            ),
-                    );
-                break;
-            }
-            case "moeskin": {
-                button = $("<li>")
-                    .addClass("Wikiplus-More-Function-Button")
-                    .attr("id", id)
-                    .append($("<a>").attr("href", "javascript:void(0);").text(text));
-                break;
-            }
-            default: {
-                button = $("<li>")
-                    .addClass("mw-list-item")
-                    .addClass("vector-tab-noicon")
-                    .attr("id", id)
-                    .append($("<a>").attr("href", "javascript:void(0);").text(text));
-            }
-        }
-        if (Constants.skin === "minerva" && $("#p-tb").length > 0) {
-            $("#p-tb").append(button);
-            return $(`#${id}`);
-        } else if (Constants.skin === "moeskin") {
+        if (Constants.skin === "moeskin") {
+            const button = $("<li>")
+                .addClass("Wikiplus-More-Function-Button")
+                .attr("id", id)
+                .append($("<a>").attr("href", "javascript:void(0);").text(text));
             $(".more-actions-list").first().append(button);
             return $(`#${id}`);
-        } else if ($("#p-cactions").length > 0) {
-            $("#p-cactions ul").append(button);
-            return $(`#${id}`);
-        } else {
-            Log.info(i18n.translate("cant_add_funcbtn"));
         }
+        const [primaryPortlet, fallbackPortlet] =
+            Constants.skin === "minerva" ? ["p-tb", "p-cactions"] : ["p-cactions", "p-tb"];
+        const node =
+            mw.util.addPortletLink(primaryPortlet, "#", text, id) ||
+            mw.util.addPortletLink(fallbackPortlet, "#", text, id);
+        if (node) {
+            return $(node);
+        }
+        Log.info(i18n.translate("cant_add_funcbtn"));
     }
 
     /**
@@ -134,7 +106,10 @@ class UI {
     insertSimpleRedirectButton(onClick = () => {}) {
         const button = this.addFunctionButton(i18n.translate("redirect_from"), "Wikiplus-SR-Intro");
         if (button) {
-            button.on("click", onClick);
+            button.on("click", (e) => {
+                e.preventDefault();
+                onClick(e);
+            });
         }
     }
 
@@ -148,7 +123,10 @@ class UI {
             "Wikiplus-Settings-Intro",
         );
         if (button) {
-            button.on("click", onClick);
+            button.on("click", (e) => {
+                e.preventDefault();
+                onClick(e);
+            });
         }
     }
 
