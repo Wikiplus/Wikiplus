@@ -181,6 +181,7 @@ class UI {
                 break;
             }
             case "vector": {
+                topBtn.addClass("collapsible");
                 topBtn.append($("<span>").append(topBtnLink));
                 break;
             }
