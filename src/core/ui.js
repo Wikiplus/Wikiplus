@@ -3,7 +3,7 @@ import Notification from "./notification";
 import i18n from "../utils/i18n";
 import Log from "../utils/log";
 import sleep from "../utils/sleep";
-import { parseQuery } from "../utils/helpers";
+import { parseEditUrl } from "../utils/helpers";
 
 class UI {
     quickEditPanelVisible = false;
@@ -257,10 +257,12 @@ class UI {
         $(".mw-editsection").each(function (i) {
             try {
                 const editURL = $(this).find("a[href*='action=edit']").first().attr("href");
-                const sectionNumber = editURL
-                    .match(/&[ve]*section\=([^&]+)/)[1] // `ve` for visual editor
-                    .replace(/T-/gi, ""); // embedded pages use T-series section number
-                const sectionTargetName = decodeURIComponent(editURL.match(/title=(.+?)&/)[1]);
+                const parsed = parseEditUrl(editURL, Constants.articlePath);
+                if (!parsed || !parsed.section || !parsed.title) {
+                    throw new Error("fail_to_init_quickedit");
+                }
+                const sectionNumber = parsed.section;
+                const sectionTargetName = parsed.title;
                 const cloneNode = $(this).prev().clone();
                 cloneNode.find(".mw-headline-number").remove();
                 const sectionName = cloneNode.text().trim();
@@ -288,11 +290,13 @@ class UI {
     insertLinkEditEntries(onClick = () => {}) {
         $("#mw-content-text a.external").each(function (i) {
             const url = $(this).attr("href");
-            const params = parseQuery(url);
+            const parsed = parseEditUrl(url, Constants.articlePath);
             if (
-                params.action === "edit" &&
-                params.title !== undefined &&
-                params.section !== "new"
+                parsed &&
+                parsed.origin === location.origin &&
+                parsed.action === "edit" &&
+                parsed.title &&
+                parsed.section !== "new"
             ) {
                 $(this).after(
                     $("<a>")
@@ -303,8 +307,8 @@ class UI {
                         .text(`(${i18n.translate("quickedit_sectionbtn")})`)
                         .on("click", () => {
                             onClick({
-                                targetPageName: params.title,
-                                sectionNumber: params.section ?? -1,
+                                targetPageName: parsed.title,
+                                sectionNumber: parsed.section ?? -1,
                             });
                         }),
                 );
