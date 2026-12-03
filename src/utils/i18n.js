@@ -17,9 +17,13 @@ class I18n {
             language = window?.navigator?.language || "en-us";
         }
         const requestedLanguage = String(language).toLowerCase();
-        this.language = /^zh-(?:hk|mo|hant)(?:-|$)/.test(requestedLanguage)
-            ? "zh-tw"
-            : requestedLanguage;
+        if (/^zh-(?:hk|mo|hant)(?:-|$)/.test(requestedLanguage)) {
+            this.language = "zh-tw";
+        } else if (requestedLanguage.startsWith("ja-")) {
+            this.language = "ja";
+        } else {
+            this.language = requestedLanguage;
+        }
         // Preload the default languages and Traditional Chinese.
         this.i18nData["zh-cn"] = zh;
         this.i18nData["zh-tw"] = zhTw;
