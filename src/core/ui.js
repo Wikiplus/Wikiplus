@@ -482,7 +482,7 @@ class UI {
         if (escExit) {
             $(document).on("keydown.wikiplusQuickEdit", function (e) {
                 if (e.which === 27) {
-                    close();
+                    backBtn.trigger("click");
                 }
             });
         }
