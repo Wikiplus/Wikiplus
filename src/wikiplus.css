@@ -10,7 +10,9 @@
     padding: revert;
 }
 @media screen {
-    html.skin-theme-clientpref-night .Wikiplus-InterBox {
+    html.skin-theme-clientpref-night .Wikiplus-InterBox,
+    html.dark body.skin-moeskin .Wikiplus-InterBox,
+    html[color-mode="dark"] body.skin-moeskin .Wikiplus-InterBox {
         --wikiplus-color-scheme: dark;
         --wikiplus-text: var(--color-base, #eaecf0);
         --wikiplus-surface: var(--background-color-neutral-subtle, #202122);
@@ -217,35 +219,20 @@
     margin: 20px;
     width: 60%;
 }
-/* Syntax highlighting can replace the textarea with a separate editor. */
 @media screen {
-    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input, .CodeMirror.cm-s-default, .cm-editor) {
+    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
+    html.dark body.skin-moeskin .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
+    html[color-mode="dark"] body.skin-moeskin .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
         background-color: var(--wikiplus-field);
         border-color: var(--wikiplus-border);
         color: var(--wikiplus-text);
-    }
-    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-gutters, .cm-editor .cm-gutters) {
-        background-color: var(--wikiplus-surface);
-        border-color: var(--wikiplus-border);
-        color: var(--wikiplus-text);
-    }
-    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-cursor, .cm-editor .cm-cursor) {
-        border-left-color: var(--wikiplus-text);
     }
 }
 @media screen and (prefers-color-scheme: dark) {
-    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input, .CodeMirror.cm-s-default, .cm-editor) {
+    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
         background-color: var(--wikiplus-field);
         border-color: var(--wikiplus-border);
         color: var(--wikiplus-text);
-    }
-    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-gutters, .cm-editor .cm-gutters) {
-        background-color: var(--wikiplus-surface);
-        border-color: var(--wikiplus-border);
-        color: var(--wikiplus-text);
-    }
-    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(.CodeMirror.cm-s-default .CodeMirror-cursor, .cm-editor .cm-cursor) {
-        border-left-color: var(--wikiplus-text);
     }
 }
 .skin-minerva #Wikiplus-Edit-TopBtn a,
