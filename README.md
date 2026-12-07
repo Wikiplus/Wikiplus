@@ -21,6 +21,37 @@ iOS 15.4+), covering Windows 7 final releases (Chrome/Edge 109, Firefox 115 ESR)
 enforces the ES2022 JavaScript language and built-in API baseline for `src/`.
 Check browser APIs separately against the supported browser versions.
 
+## Quick edit hooks
+
+Both hooks receive `($dialog, pageInfo)`. The first argument is a jQuery object
+wrapping the quick edit dialog. The original editor textarea is available as
+`$dialog.find("#Wikiplus-Quickedit")[0]`. The second argument is a read-only
+object with the `pageName` and `contentModel` of the edit target and `section`
+(a MediaWiki section identifier string, or `null` for a whole-page edit).
+For transcluded sections and quick edit links, the page information refers
+to the page being edited.
+
+- `wikiplus.quickEdit.open` fires after Wikiplus inserts the dialog, fills the
+  editor and summary, and binds the controls.
+- `wikiplus.quickEdit.close` fires after Wikiplus removes the dialog via Back,
+  ×, Escape (when enabled), or replacement by another Wikiplus dialog. It
+  receives the same dialog and page info as the open hook. Saving successfully
+  reloads the page.
+
+MediaWiki replays the last call to each hook independently for new subscribers.
+Check `$dialog[0].isConnected` before initializing a gadget in an open handler.
+When handling close, look up the gadget instance by the dialog element, for
+example in a `WeakMap` keyed by `$dialog[0]`. A late subscriber can receive
+the close event for an earlier dialog while a newer dialog is open.
+
+```js
+mw.hook("wikiplus.quickEdit.open").add(($dialog, { pageName, section }) => {
+    if ($dialog[0].isConnected) {
+        console.log("Wikiplus is editing", pageName, section);
+    }
+});
+```
+
 ## LICENSE
 
 This work is dual-licensed under Apache 2.0 and CC BY-SA 3.0. You can choose one of them to use this work.

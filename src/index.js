@@ -122,7 +122,11 @@ $(async () => {
             }`,
             content: shouldShowCreatePageTip ? i18n.translate("create_page_tip") : sectionContent,
             summary,
-            onBack: UI.hideQuickEditPanel,
+            pageInfo: {
+                pageName: targetPageName,
+                contentModel: page.contentmodel,
+                section: sectionNumber === -1 || sectionNumber === "" ? null : sectionNumber,
+            },
             onParse: (wikiText) => {
                 return page.parseWikiText(wikiText);
             },
