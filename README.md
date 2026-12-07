@@ -25,10 +25,11 @@ Check browser APIs separately against the supported browser versions.
 
 Both hooks receive `($dialog, pageInfo)`. The first argument is a jQuery object
 wrapping the quick edit dialog. The original editor textarea is available as
-`$dialog.find("#Wikiplus-Quickedit")[0]`. The second argument is a read-only object with the
-`pageName` and `contentModel` of the edit target and `section` (the MediaWiki
-section identifier, or `null` for a whole-page edit). For transcluded sections
-and quick edit links, the page information refers to the page being edited.
+`$dialog.find("#Wikiplus-Quickedit")[0]`. The second argument is a read-only
+object with the `pageName` and `contentModel` of the edit target and `section`
+(a MediaWiki section identifier string, or `null` for a whole-page edit).
+For transcluded sections and quick edit links, the page information refers
+to the page being edited.
 
 - `wikiplus.quickEdit.open` fires after Wikiplus inserts the dialog, fills the
   editor and summary, and binds the controls.
@@ -37,8 +38,11 @@ and quick edit links, the page information refers to the page being edited.
   receives the same dialog and page info as the open hook. Saving successfully
   reloads the page.
 
-MediaWiki replays the last call to each hook for new subscribers. Check
-`$dialog[0].isConnected` before initializing a gadget in an open handler.
+MediaWiki replays the last call to each hook independently for new subscribers.
+Check `$dialog[0].isConnected` before initializing a gadget in an open handler.
+When handling close, look up the gadget instance by the dialog element, for
+example in a `WeakMap` keyed by `$dialog[0]`. A late subscriber can receive
+the close event for an earlier dialog while a newer dialog is open.
 
 ```js
 mw.hook("wikiplus.quickEdit.open").add(($dialog, { pageName, section }) => {

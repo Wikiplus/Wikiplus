@@ -125,7 +125,7 @@ $(async () => {
             pageInfo: {
                 pageName: targetPageName,
                 contentModel: page.contentmodel,
-                section: sectionNumber === -1 ? null : sectionNumber,
+                section: sectionNumber === -1 || sectionNumber === "" ? null : sectionNumber,
             },
             onParse: (wikiText) => {
                 return page.parseWikiText(wikiText);

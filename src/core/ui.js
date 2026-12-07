@@ -379,6 +379,9 @@ class UI {
         Object.freeze(pageInfo);
         let closing = false;
         const finishClosing = () => {
+            if (this.closeQuickEditPanel !== close) {
+                return;
+            }
             dialog.remove();
             $(document).off("keydown.wikiplusQuickEdit");
             window.onclose = window.onbeforeunload = undefined;
