@@ -24,7 +24,8 @@ Check browser APIs separately against the supported browser versions.
 ## Quick edit hooks
 
 Both hooks receive `($dialog, pageInfo)`. The first argument is a jQuery object
-wrapping the quick edit dialog. The second is a read-only object with the
+wrapping the quick edit dialog. The original editor textarea is available as
+`$dialog.find("#Wikiplus-Quickedit")[0]`. The second argument is a read-only object with the
 `pageName` and `contentModel` of the edit target and `section` (the MediaWiki
 section identifier, or `null` for a whole-page edit). For transcluded sections
 and quick edit links, the page information refers to the page being edited.
