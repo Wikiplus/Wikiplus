@@ -1,7 +1,8 @@
 {
     "__language": "vi",
     "__author": [
-        "nhatminh-07"
+        "nhatminh-07",
+        "Hoshimi"
     ],
     "__version": "212",
     "unknown_error_name": "Lỗi không rõ",
@@ -17,7 +18,7 @@
     "notitle": "Tham số tiêu đề phải được thiết lập",
     "notext": "Tham số nội dung phải được thiết lập",
     "notoken": "Tham số token phải được thiết lập",
-    "invalidsection": "Tham số đề mục phải được đặt là một số nguyên hoặc 'mới'",
+    "invalidsection": "Tham số đề mục phải là một số nguyên hoặc 'new'",
     "protectedtitle": "Tiêu đề này đã được khóa khởi tạo",
     "cantcreate": "Bạn không có quyền tạo trang mới",
     "cantcreate_anon": "Các thành viên chưa đăng nhập không thể tạo trang mới",
@@ -66,7 +67,7 @@
     "network_edit_error": "Không thể sửa đổi trang này do lỗi kết nối mạng",
     "redirect_to_summary": "Đổi hướng tới [[$1]] \/\/ Wikiplus",
     "redirect_from_summary": "Đổi hướng [[$1]] tới [[$2]] \/\/ Wikiplus",
-    "need_init": "Wikiplus không được tải lên hoàn toàn. Hiện tượng này rất hiếm gặp nên bạn có thể thử tải lại trang này.",
+    "need_init": "Wikiplus chưa tải xong. Vui lòng tải lại trang rồi thử lại.",
     "fail_to_get_wikitext": "Không thể tải mã nguồn wiki của trang này.",
     "quickedit_topbtn": "QuickEdit",
     "quickedit_sectionbtn": "QuickEdit",
@@ -90,10 +91,10 @@
     "cross_page_edit": "Nội dung mà bạn đang sửa đổi đang nằm ở trang khác, hãy chờ đợi...",
     "cross_page_edit_submit": "Đang lưu thay đổi của bạn...",
     "cross_page_edit_error": "Không thể tải được thông tin",
-    "install_tip": "Bạn có muốn cho phép Wikiplus cung cấp thông tin không nhạy cảm để giúp chúng tôi phát triển Wikiplus và đưa ra phản hồi cho trang hiện tại: $1 ?",
+    "install_tip": "Bạn có cho phép Wikiplus thu thập dữ liệu không nhạy cảm để giúp chúng tôi phát triển Wikiplus và gửi phản hồi cho wiki hiện tại ($1) không?",
     "accept": "Có",
     "decline": "Không",
-    "install_finish": "Wikiplus đã đươc cài đặt, hãy sử dụng",
+    "install_finish": "Đã cài đặt Wikiplus",
     "loading": "Đang tải",
     "cant_add_funcbtn": "Không thể thêm nút cho Wikiplus",
     "wikiplus_settings": "Cài đặt Wikiplus",
@@ -103,6 +104,7 @@
     "wikiplus_settings_saved": "Cài đặt của bạn đã được lưu",
     "redirect_from": "Đổi hướng từ",
     "redirect_desc": "Trang nào bạn muốn đổi hướng đến trang này?",
+    "redirect_summary_desc": "Nhập tóm lược sửa đổi bên dưới (không bắt buộc)",
     "empty_input": "Dữ liệu nhập vào trống",
     "redirect_saved": "Việc đổi hướng đã được hoàn thiện",
     "uninited": "Wikiplus không được khởi tạo hoàn toàn, hãy tải lại trang",
@@ -110,6 +112,7 @@
     "cant_load_language": "Không thể tải tệp i18n",
     "history_edit_warning": " // Bạn đang cố gắng sửa đổi một phiên bản cũ của trang này. Nó sẽ được áp dụng vào phiên bản mới nhất của bạn. Hãy cẩn thận.",
     "create_page_tip": "<!-- Bạn đang tạo một trang mới. Hãy xóa dòng này và hãy cẩn thận. -->",
-    "continue": "Tiếp tục tiếp",
-    "default_summary_suffix": "// Sửa đổi bằng Wikiplus"
+    "continue": "Vẫn tiếp tục",
+    "default_summary_suffix": "// Sửa đổi bằng Wikiplus",
+    "cross_page_history_revision_edit_warning": "Hiện chưa thể sửa đổi trang khác khi đang xem một phiên bản cũ."
 }

@@ -1,0 +1,26 @@
+{
+    "__language": "zh-hk",
+    "__author": [
+        "Hoshimi"
+    ],
+    "__version": "212",
+    "fail_to_get_edittoken": "未能取得編輯權杖",
+    "not_autoconfirmed_user": "您並非自動確認用戶",
+    "hit_abusefilter": "您的編輯觸發了防濫用過濾器",
+    "editconflict": "編輯衝突！請比較您的編輯與現有版本的差異，再重新載入頁面並提交",
+    "mustbeposted": "編輯必須透過 POST 方法提交",
+    "cascadeprotected": "此頁面受到連鎖保護",
+    "network_edit_error": "因網絡錯誤而未能編輯此頁面",
+    "fail_to_get_wikitext": "未能載入此頁面的維基文字",
+    "goto_editbox": "前往編輯框",
+    "submit": "提交",
+    "publish_page": "發佈頁面",
+    "preview": "預覽",
+    "mark_minoredit": "將此編輯標記為小修改",
+    "onclose_confirm": "[Wikiplus] 您仍在編輯此頁面。關閉頁面會遺失未儲存的變更。確定要關閉嗎？",
+    "submitting_edit": "正在提交編輯",
+    "cross_page_edit_submit": "正在提交編輯…",
+    "redirect_summary_desc": "請在下方輸入編輯摘要（可選）",
+    "uninited": "Wikiplus 尚未完成初始化，請重新載入頁面",
+    "cross_page_history_revision_edit_warning": "瀏覽頁面的舊版本時，暫時無法編輯其他頁面。"
+}

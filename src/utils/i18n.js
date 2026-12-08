@@ -1,10 +1,45 @@
-import zh from "../../languages/zh-cn.json";
-import zhTw from "../../languages/zh-tw.json";
-import en from "../../languages/en-us.json";
+import en from "../../languages/en.json";
+import enGb from "../../languages/en-gb.json";
+import zhHans from "../../languages/zh-hans.json";
+import zhHant from "../../languages/zh-hant.json";
+import zhHk from "../../languages/zh-hk.json";
+
+const bundledLanguages = {
+    en,
+    "en-gb": enGb,
+    "zh-hans": zhHans,
+    "zh-hant": zhHant,
+    "zh-hk": zhHk,
+};
+const languageFallbacks = new Map([
+    ["zh-hk", ["zh-hant", "zh-hans"]],
+    ["zh-hant", ["zh-hans"]],
+    ["id", ["id-id"]], // Use a cached legacy pack while the renamed pack is loading.
+]);
+const baseLanguages = new Set(["id", "ja", "ka", "ur", "vi"]);
+
+function normalizeLanguage(language) {
+    const requested = String(language).trim().toLowerCase().replaceAll("_", "-");
+    const [base, variant, region] = requested.split("-");
+    if (base === "en") {
+        const englishRegion = variant === "latn" ? region : variant;
+        if (englishRegion === "gb" || englishRegion === "uk") {
+            return "en-gb";
+        }
+        return "en";
+    }
+    if (base === "zh") {
+        if (/^zh-(?:hant-)?(?:hk|mo)(?:-|$)/.test(requested)) {
+            return "zh-hk";
+        }
+        return variant === "hant" || variant === "tw" ? "zh-hant" : "zh-hans";
+    }
+    return baseLanguages.has(base) ? base : requested || "en";
+}
 
 class I18n {
     language;
-    i18nData = Object.create(null);
+    i18nData = Object.assign(Object.create(null), bundledLanguages);
     languageRetryAt = new Map();
     constructor() {
         let language;
@@ -12,22 +47,11 @@ class I18n {
             language =
                 JSON.parse(localStorage.Wikiplus_Settings)?.language ||
                 window?.navigator?.language ||
-                "en-us";
+                "en";
         } catch {
-            language = window?.navigator?.language || "en-us";
+            language = window?.navigator?.language || "en";
         }
-        const requestedLanguage = String(language).toLowerCase();
-        if (/^zh-(?:hk|mo|hant)(?:-|$)/.test(requestedLanguage)) {
-            this.language = "zh-tw";
-        } else if (requestedLanguage.startsWith("ja-")) {
-            this.language = "ja";
-        } else {
-            this.language = requestedLanguage;
-        }
-        // Preload the default languages and Traditional Chinese.
-        this.i18nData["zh-cn"] = zh;
-        this.i18nData["zh-tw"] = zhTw;
-        this.i18nData["en-us"] = en;
+        this.language = normalizeLanguage(language);
         // Merge with localStorage i18n cache
         try {
             const i18nCache = JSON.parse(localStorage.getItem("Wikiplus_i18nCache"));
@@ -47,41 +71,17 @@ class I18n {
             // A stale or unavailable cache can be ignored.
         }
     }
-    resolveLanguage(language) {
-        if (!language) {
-            return "en-us";
-        }
-        if (language in this.i18nData) {
-            return language;
-        }
-        if (language === "zh" || language.startsWith("zh-")) {
-            return "zh-cn";
-        }
-        if (language === "en" || language.startsWith("en-")) {
-            return "en-us";
-        }
-        const base = language.split("-")[0];
-        if (base) {
-            const matched = Object.keys(this.i18nData).find(
-                (key) => key === base || key.startsWith(`${base}-`),
-            );
-            if (matched) {
-                return matched;
-            }
-        }
-        return "en-us";
-    }
     translate(key, placeholders = []) {
-        const resolvedLang = this.resolveLanguage(this.language);
-        if (!(this.language in this.i18nData)) {
-            this.loadLanguage(this.language);
-        } else if (resolvedLang === this.language && !(key in this.i18nData[resolvedLang])) {
-            // try update language version
+        const translation = this.i18nData[this.language]?.[key];
+        if (typeof translation !== "string" && !Object.hasOwn(bundledLanguages, this.language)) {
             this.loadLanguage(this.language);
         }
 
-        const translation = this.i18nData[resolvedLang]?.[key];
-        let result = typeof translation === "string" ? translation : (en[key] ?? key);
+        const fallbacks = languageFallbacks.get(this.language) ?? [this.language.split("-")[0]];
+        let result =
+            [translation, ...fallbacks.map((code) => this.i18nData[code]?.[key]), en[key]].find(
+                (message) => typeof message === "string",
+            ) ?? key;
 
         if (placeholders.length > 0) {
             placeholders.forEach((placeholder, index) => {

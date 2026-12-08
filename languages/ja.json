@@ -1,7 +1,8 @@
 {
     "__language": "ja",
     "__author": [
-        "Tmv"
+        "Tmv",
+        "Hoshimi"
     ],
     "__version": "212",
     "unknown_error_name": "不明なエラー",
@@ -52,7 +53,7 @@
     "parseerror": "このページのウィキテキストの解析に失敗しました",
     "summaryrequired": "あなたの編集には編集の要約がありません",
     "blocked": "あなたは投稿ブロックされています",
-    "ratelimited": "速度制限をに達しました。しばらくしてから再度お試しください",
+    "ratelimited": "速度制限に達しました。しばらくしてから再度お試しください",
     "unknownerror": "不明なエラー",
     "nosuchsection": "セクションが見つかりません",
     "sectionsnotsupported": "このページはセクションごとに編集できません",
@@ -66,8 +67,8 @@
     "network_edit_error": "ネットワークエラーによりページの編集に失敗しました",
     "redirect_to_summary": "[[$1]]に転送 \/\/ Wikiplus",
     "redirect_from_summary": "[[$1]]を[[$2]]に転送 \/\/ Wikiplus",
-    "need_init": "Wikiplusが完全に読み込まれていません。これは滅多に怒らないため、再読み込みして再度お試しください",
-    "fail_to_get_wikitext": "このページのウィキ的巣のの読み込みに失敗しました",
+    "need_init": "Wikiplusが完全に読み込まれていません。これは滅多に起こらないため、再読み込みして再度お試しください",
+    "fail_to_get_wikitext": "このページのウィキテキストの読み込みに失敗しました",
     "quickedit_topbtn": "QuickEdit",
     "quickedit_sectionbtn": "QuickEdit",
     "fail_to_init_quickedit": "Wikiplusの初期化に失敗しました",
@@ -112,5 +113,6 @@
     "history_edit_warning": " // このページの古い版を編集しています。 公開すると、この版以降になされた変更がすべて失われます。",
     "create_page_tip": "<!-- 新しいページを作成しています。この行は削除してください。 -->",
     "continue": "続ける",
-    "default_summary_suffix": "// Edit via Wikiplus"
+    "default_summary_suffix": "// Edit via Wikiplus",
+    "cross_page_history_revision_edit_warning": "過去の版を表示しているときは、現在のところ別のページを編集できません。"
 }

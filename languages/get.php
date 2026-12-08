@@ -1,6 +1,6 @@
 <?php
 //gzip prepare
-if(preg_match('/gzip/',$_SERVER['HTTP_ACCEPT_ENCODING'])){
+if(preg_match('/gzip/',$_SERVER['HTTP_ACCEPT_ENCODING'] ?? '')){
 	ob_start('ob_gzhandler');
 }else{
 	ob_start();
@@ -28,9 +28,39 @@ function checkAndreturn(){
 }
 
 function findLangFile($language){
-	$langJson = file_get_contents('./' . $language . '.json');
+	$aliases = [
+		'en-uk' => 'en-gb',
+		'en-us' => 'en',
+		'id-id' => 'id',
+		'zh-cn' => 'zh-hans',
+		'zh-tw' => 'zh-hant',
+	];
+	$fileLanguage = $aliases[$language] ?? $language;
+	$path = __DIR__ . '/' . $fileLanguage . '.json';
+	if(!is_file($path)){
+		return "?";
+	}
+	$langJson = file_get_contents($path);
 	if($langJson === FALSE){
 		return "?";
+	}
+	if($fileLanguage === 'en-gb' || $fileLanguage !== $language){
+		$messages = json_decode($langJson, true);
+		if(!is_array($messages)){
+			return "?";
+		}
+		// Serve the British spelling overrides together with the common English messages.
+		if($fileLanguage === 'en-gb'){
+			$english = file_get_contents(__DIR__ . '/en.json');
+			$baseMessages = $english === false ? null : json_decode($english, true);
+			if(!is_array($baseMessages)){
+				return "?";
+			}
+			$messages = array_replace($baseMessages, $messages);
+		}
+		// Clients validate the response language against the requested code.
+		$messages['__language'] = $language;
+		$langJson = json_encode($messages, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 	}
 	$langHash = md5($langJson);
 	if(isset($_SERVER['HTTP_IF_NONE_MATCH']) && $langHash == $_SERVER['HTTP_IF_NONE_MATCH']){

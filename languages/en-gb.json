@@ -1,0 +1,8 @@
+{
+    "__language": "en-gb",
+    "__author": ["Hoshimi"],
+    "__version": "212",
+    "badformat": "This page's content model does not support the requested serialisation format",
+    "fail_to_init_quickedit": "Failed to initialise Wikiplus",
+    "uninited": "Wikiplus has not been fully initialised. Please refresh this page."
+}
