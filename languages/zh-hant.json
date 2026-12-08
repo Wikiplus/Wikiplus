@@ -1,6 +1,6 @@
 {
-        "__language": "zh-tw",
-        "__author": ["Eridanus Sora","AnnAngela"],
+        "__language": "zh-hant",
+        "__author": ["Eridanus Sora","AnnAngela","Hoshimi"],
         "__translator": ["LNDDYL","SzMithrandir"],
         "__version": "209",
         "unknown_error_name": "未知錯誤名稱",
@@ -65,7 +65,7 @@
         "network_edit_error": "因網路錯誤，此頁面編輯失敗",
         "redirect_to_summary": "重新導向至 [[$1]] \/\/ Wikiplus",
         "redirect_from_summary": "[[$1]] 重新導向至 [[$2]] \/\/ Wikiplus",
-        "need_init": "仍然載入初始化 WikiPlus",
+        "need_init": "Wikiplus 尚未載入完成，請重新整理頁面後再試一次",
         "fail_to_get_wikitext": "此頁面的維基文字載入失敗",
         "quickedit_topbtn": "快速編輯",
         "quickedit_sectionbtn": "快速編輯",
@@ -86,8 +86,8 @@
         "submitting_edit": "正在送出編輯",
         "edit_success": "編輯已成功，用時 $1 毫秒",
         "empty_page_confirm": "您編輯的維基文字是空白的，這會使此頁面清空。\r\n 請設定 \"empty\" 的值為 true 以允許這樣的編輯",
-        "cross_page_edit": "您正在編輯屬於另一頁面的內容， WikPlus 正在載入...",
-        "cross_page_edit_submit": "成功載入資訊並送出編輯",
+        "cross_page_edit": "您正在編輯其他頁面的內容，Wikiplus 正在載入…",
+        "cross_page_edit_submit": "正在送出編輯…",
         "cross_page_edit_error": "載入資訊失敗",
         "install_tip": "您是否允許 Wikiplus 收集非敏感資料以便於協助我們開發 Wikiplus 並改善這個 $1 網站的建議？",
         "accept": "允許",
@@ -102,6 +102,7 @@
         "wikiplus_settings_saved": "設定已儲存",
         "redirect_from": "重新導向自",
         "redirect_desc": "請輸入將重新導向至此的頁面標題",
+        "redirect_summary_desc": "在下方輸入編輯摘要（選填）",
         "empty_input": "空白輸入",
         "redirect_saved": "重新導向已完成",
         "uninited": "Wikiplus 並未完全初始化，請重新整理此頁面",
@@ -110,5 +111,6 @@
         "history_edit_warning" : " // 您正在嘗試編輯此頁面的歷史修訂，這將套用至最新修訂，請小心操作",
         "create_page_tip" : "<!-- 正在建立新頁面 請移除此句附註後繼續 -->",
         "continue" : "仍然繼續",
-        "default_summary_suffix": "// Edit via Wikiplus"
+        "default_summary_suffix": "// Edit via Wikiplus",
+        "cross_page_history_revision_edit_warning": "檢視歷史修訂時，暫不支援編輯其他頁面。"
 }

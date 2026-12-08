@@ -1,13 +1,15 @@
 {
     "__language": "ur",
     "__author": [
-        "Yethrosh"
+        "Yethrosh",
+        "Hoshimi"
     ],
     "__version": "209",
     "unknown_error_name": "نامعلوم نقص",
     "api_unaccessiable": "اس ویکی کی اے پی آئی دستیاب نہیں ہے",
     "api_unwriteable": "اس ویکی کی رائٹ اے پی آئی دستیاب نہیں ہے",
     "fail_to_get_timestamp": "اس صفحہ کی مہر وقت حاصل کرنے میں ناکامی ہوئی۔",
+    "fail_to_get_edittoken": "اس صفحے کا ترمیمی ٹوکن حاصل نہیں ہو سکا۔",
     "fail_to_get_pageinfo": "اس صفحہ کی معلومات لوڈ نہیں ہو سکی",
     "not_autoconfirmed_user": "آپ خود توثیق شدہ صارف نہیں ہیں",
     "hit_abusefilter": "آپ کی ترمیم نے غلط کاری کے کسی مقطر کو متحرک کیا ہے",
@@ -57,13 +59,13 @@
     "sectionsnotsupported": "اس قطعہ میں ترمیم نہیں کی جا سکتی",
     "editnotsupported": "اس قطعہ میں ترمیم نہیں کی جا سکتی",
     "appendnotsupported": "اس صفحہ میں ویکی متن شامل نہیں کیا جا سکتا",
-    "redirect_appendonly": "Only append/prepend can be made to this page because of the rules of the redirect page",
-    "badformat": "The requested serialization format can not be applied to the page's content model",
+    "redirect_appendonly": "رجوع مکرر کے قواعد کی وجہ سے اس صفحے میں متن صرف شروع یا آخر میں شامل کیا جا سکتا ہے",
+    "badformat": "درخواست کردہ فارمیٹ اس صفحے کے مواد کے ماڈل کے لیے قابل استعمال نہیں ہے",
     "customcssprotected": "آپ کو سی ایس ایس کے شخصی صفحات میں ترمیم کی اجازت نہیں ہے",
     "customjsprotected": "آپ کو جاوا اسکرپٹ کے شخصی صفحات میں ترمیم کی اجازت نہیں ہے",
     "cascadeprotected": "یہ صفحہ آبشاری حفاظت کے تحت ہے",
     "network_edit_error": "نیٹ ورک کے نقائص کی بنا پر اس صفحہ میں ترمیم نہیں کی جا سکی",
-    "redirect_to_summary": "[[$1]] سے رجوع مکرر \/\/ ویکی پلس",
+    "redirect_to_summary": "[[$1]] کی طرف رجوع مکرر // ویکی پلس",
     "redirect_from_summary": "[[$1]] کا [[$2]] سے رجوع مکرر \/\/ ویکی پلس",
     "need_init": "ویکی پلس مکمل طور پر لوڈ نہیں ہو سکا۔ ایسا خال خال ہی ہوتا ہے، آپ صفحہ تازہ کر لیں۔",
     "fail_to_get_wikitext": "اس صفحہ کا ویکی متن لوڈ نہیں ہو سکا",
@@ -85,7 +87,7 @@
     "loading_preview": "نمائش دکھائی جا رہی ہے",
     "submitting_edit": "آپ کی ترمیم محفوظ ہو رہی ہے",
     "edit_success": "آپ کی ترمیم $1 ملی سیکنڈ میں محفوظ ہو جائے گی",
-    "empty_page_confirm": "The wikitext in your edit is empty, which will empty this page.\r\nPlease set the value of key \"empty\" true to allow this kind of edits. (This is a tip for developers)",
+    "empty_page_confirm": "آپ کی ترمیم میں ویکی متن خالی ہے، اس لیے یہ صفحہ خالی ہو جائے گا۔\r\nاس ترمیم کی اجازت دینے کے لیے \"empty\" کی قدر true مقرر کریں۔ (یہ ہدایت ڈیولپرز کے لیے ہے۔)",
     "cross_page_edit": "جس مواد میں آپ ترمیم کر رہے ہیں وہ کسی دوسرے صفحہ کا ہے، براہ کرم انتظار کریں۔۔۔",
     "cross_page_edit_submit": "ترمیم محفوظ ہو رہی ہے۔۔۔",
     "cross_page_edit_error": "معلومات لوڈ نہیں ہو سکی",
@@ -102,6 +104,7 @@
     "wikiplus_settings_saved": "آپ کی ترتیبات محفوظ ہو گئیں",
     "redirect_from": "رجوع مکرر از",
     "redirect_desc": "آپ کس صفحہ کو رجوع مکرر کرنا چاہتے ہیں؟",
+    "redirect_summary_desc": "ذیل میں خلاصہ ترمیم درج کریں (اختیاری)",
     "empty_input": "خالی اندراج",
     "redirect_saved": "رجوع مکرر مکمل ہو گیا",
     "uninited": "ویکی پلس مکمل طور پر شروع نہیں ہو سکا، براہ کرم صفحہ تازہ کریں",
@@ -110,5 +113,6 @@
     "history_edit_warning": " // آپ اس صفحہ کے تاریخچے میں ترمیم کر رہے ہیں جو تازہ ترین نسخہ میں شامل ہوگا۔ براہ کرم محتاط رہیں۔",
     "create_page_tip": "<!-- آپ نیا صفحہ بنا رہے ہیں۔ براہ کرم اس سطر کو حذف کر دیں اور احتیاط برتیں -->",
     "continue": "بہر صورت جاری رکھیں",
-    "default_summary_suffix": "// Edit via Wikiplus"
+    "default_summary_suffix": "// Edit via Wikiplus",
+    "cross_page_history_revision_edit_warning": "پرانا نسخہ دیکھتے ہوئے فی الحال کسی دوسرے صفحے میں ترمیم نہیں کی جا سکتی۔"
 }
