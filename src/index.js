@@ -41,6 +41,7 @@ $(async () => {
         console.log("Mediawiki JavaScript not loaded or not a Mediawiki website.");
         return;
     }
+    await i18n.loadLanguage();
     if (!Constants.userGroups.includes("autoconfirmed")) {
         Notification.error(i18n.translate("not_autoconfirmed_user"));
         Log.info(i18n.translate("not_autoconfirmed_user"));
