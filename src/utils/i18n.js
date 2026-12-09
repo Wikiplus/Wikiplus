@@ -1,22 +1,13 @@
 import en from "../../languages/en.json";
 import enGb from "../../languages/en-gb.json";
-import id from "../../languages/id.json";
-import ja from "../../languages/ja.json";
-import ka from "../../languages/ka.json";
-import ur from "../../languages/ur.json";
-import vi from "../../languages/vi.json";
 import zhHans from "../../languages/zh-hans.json";
 import zhHant from "../../languages/zh-hant.json";
 import zhHk from "../../languages/zh-hk.json";
+import Constants from "./constants";
 
 const bundledLanguages = {
     en,
     "en-gb": enGb,
-    id,
-    ja,
-    ka,
-    ur,
-    vi,
     "zh-hans": zhHans,
     "zh-hant": zhHant,
     "zh-hk": zhHk,
@@ -60,6 +51,33 @@ class I18n {
             language = window?.navigator?.language || "en";
         }
         this.language = normalizeLanguage(language);
+    }
+    async loadLanguage() {
+        if (!baseLanguages.has(this.language)) {
+            return;
+        }
+
+        // Bound startup delay if the CDN is unavailable.
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2000);
+        try {
+            const version = encodeURIComponent(Constants.version);
+            const response = await fetch(
+                `https://cdn.jsdelivr.net/npm/wikiplus-core@${version}/languages/${this.language}.json`,
+                { signal: controller.signal },
+            );
+            if (!response.ok) {
+                return;
+            }
+            const entries = await response.json();
+            if (entries?.__language === this.language) {
+                this.i18nData[this.language] = entries;
+            }
+        } catch {
+            // Missing or unavailable packs leave the built-in English fallback in place.
+        } finally {
+            clearTimeout(timeout);
+        }
     }
     translate(key, placeholders = []) {
         const translation = this.i18nData[this.language]?.[key];
