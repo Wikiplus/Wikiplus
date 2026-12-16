@@ -60,28 +60,25 @@ export function parseEditUrl(url, articlePath) {
 }
 
 /**
- * Cross-page section numbers are not tied to the revision shown in the browser.
- * Offer the full native source editor rather than reading a potentially different section.
+ * Only offer section Quick Edit when the number belongs to the rendered page.
+ * For unverified sections, keep MediaWiki's existing links unchanged.
  */
-export function getFullEditFallback(url, parsed, renderedTitle) {
+export function canQuickEditLink(parsed, renderedTitle) {
     if (
-        !parsed?.section ||
-        !parsed.title ||
+        !parsed?.title ||
         parsed.action !== "edit" ||
-        parsed.origin !== location.origin
+        parsed.origin !== location.origin ||
+        parsed.transcluded
     ) {
-        return null;
+        return false;
     }
-    const sameTitle = parsed.title.replace(/[ _]+/g, "_") === renderedTitle.replace(/[ _]+/g, "_");
-    if (sameTitle && !parsed.transcluded) {
-        return null;
+    if (!parsed.section) {
+        return true;
     }
-    const full = new URL(url, location.href);
-    full.searchParams.delete("section");
-    full.searchParams.delete("vesection");
-    full.searchParams.delete("oldid");
-    full.hash = "";
-    return full.href;
+    return (
+        /^(?:0|[1-9][0-9]*)$/.test(parsed.section) &&
+        parsed.title.replace(/[ _]+/g, "_") === renderedTitle.replace(/[ _]+/g, "_")
+    );
 }
 
 export function getEditConflictParams({ baseRevisionId, timestamp }) {

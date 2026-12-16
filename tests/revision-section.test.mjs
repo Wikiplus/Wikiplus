@@ -1,38 +1,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getEditConflictParams, getFullEditFallback, parseEditUrl } from "../src/utils/helpers.js";
+import { canQuickEditLink, getEditConflictParams, parseEditUrl } from "../src/utils/helpers.js";
 
 globalThis.location = new URL("https://wiki.example/wiki/Article");
 
-function fallback(link) {
-    return getFullEditFallback(link, parseEditUrl(link, "/wiki/$1"), "Local_article");
+function canOffer(link) {
+    return canQuickEditLink(parseEditUrl(link, "/wiki/$1"), "Local_article");
 }
 
-test("same-page section links retain quick edit despite space/underscore differences", () => {
-    assert.equal(fallback("/w/index.php?title=Local+article&action=edit&section=2"), null);
+test("same-page numbered sections retain Quick Edit despite space/underscore differences", () => {
+    assert.equal(canOffer("/w/index.php?title=Local+article&action=edit&section=2"), true);
+    assert.equal(canOffer("/w/index.php?title=Local_article&action=edit&section=0"), true);
 });
 
-test("transcluded and cross-page sections fall back to the native full editor", () => {
-    assert.equal(
-        fallback("/w/index.php?title=Template%3AExample&action=edit&section=T-2&oldid=42#heading"),
-        "https://wiki.example/w/index.php?title=Template%3AExample&action=edit",
-    );
-    assert.equal(
-        fallback("/wiki/Other?action=edit&vesection=2"),
-        "https://wiki.example/wiki/Other?action=edit",
-    );
-    assert.equal(
-        fallback("/w/index.php?title=Local_article&action=edit&section=T-2"),
-        "https://wiki.example/w/index.php?title=Local_article&action=edit",
-    );
+test("cross-page, transcluded, and ambiguous sections do not get another edit entry", () => {
+    for (const link of [
+        "/w/index.php?title=Template%3AExample&action=edit&section=T-2&oldid=42#heading",
+        "/wiki/Other?action=edit&vesection=2",
+        "/w/index.php?title=Local_article&action=edit&section=T-2",
+        "/w/index.php?title=Local_article&action=edit&section=T-",
+        "/w/index.php?title=Local_article&action=edit&section=new",
+        "/w/index.php?title=Local_article&action=edit&section=heading",
+    ]) {
+        assert.equal(canOffer(link), false);
+    }
 });
 
-test("whole-page and foreign-origin links do not receive section fallback", () => {
-    assert.equal(fallback("/w/index.php?title=Other&action=edit"), null);
+test("same-origin whole-page edits still get Quick Edit; external or non-edit links do not", () => {
+    assert.equal(canOffer("/w/index.php?title=Other&action=edit"), true);
     assert.equal(
-        fallback("https://other.example/w/index.php?title=Other&action=edit&section=1"),
-        null,
+        canOffer("https://other.example/w/index.php?title=Other&action=edit&section=1"),
+        false,
     );
+    assert.equal(canOffer("/wiki/Local_article"), false);
 });
 
 test("exact revision replaces timestamp on ordinary edits but legacy timestamp mode remains", () => {
