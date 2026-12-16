@@ -3,7 +3,7 @@ import Notification from "./notification";
 import i18n from "../utils/i18n";
 import Log from "../utils/log";
 import sleep from "../utils/sleep";
-import { parseEditUrl } from "../utils/helpers";
+import { getFullEditFallback, parseEditUrl } from "../utils/helpers";
 
 function fireQuickEditHook(phase, $dialog, pageInfo) {
     const name = `wikiplus.quickEdit.${phase}`;
@@ -248,7 +248,12 @@ class UI {
             try {
                 const editURL = $(this).find("a[href*='action=edit']").first().attr("href");
                 const parsed = parseEditUrl(editURL, Constants.articlePath);
-                if (!parsed || !parsed.section || !parsed.title) {
+                if (
+                    !parsed ||
+                    !parsed.section ||
+                    !parsed.title ||
+                    parsed.origin !== location.origin
+                ) {
                     throw new Error("fail_to_init_quickedit");
                 }
                 const sectionNumber = parsed.section;
@@ -257,13 +262,23 @@ class UI {
                 cloneNode.find(".mw-headline-number").remove();
                 const sectionName = cloneNode.text().trim();
                 const _sectionBtn = sectionBtn.clone();
-                _sectionBtn.find(".Wikiplus-Edit-SectionBtn").on("click", () => {
-                    onClick({
-                        sectionNumber,
-                        sectionName,
-                        targetPageName: sectionTargetName,
+                const link = _sectionBtn.find(".Wikiplus-Edit-SectionBtn");
+                const fallback = getFullEditFallback(editURL, parsed, Constants.currentPageName);
+                if (fallback) {
+                    const editLabel = mw.msg?.("edit") ?? "Edit";
+                    link.attr({ href: fallback, "aria-label": editLabel, title: editLabel });
+                    if (Constants.skin !== "minerva") {
+                        link.text(editLabel);
+                    }
+                } else {
+                    link.on("click", () => {
+                        onClick({
+                            sectionNumber,
+                            sectionName,
+                            targetPageName: sectionTargetName,
+                        });
                     });
-                });
+                }
                 Constants.skin === "minerva"
                     ? $(this).append(_sectionBtn)
                     : $(this).find(".mw-editsection-bracket").last().before(_sectionBtn);
@@ -288,20 +303,24 @@ class UI {
                 parsed.title &&
                 parsed.section !== "new"
             ) {
-                $(this).after(
-                    $("<a>")
-                        .attr({
-                            href: "javascript:void(0)",
-                            class: "Wikiplus-Edit-EveryWhereBtn",
-                        })
-                        .text(`(${i18n.translate("quickedit_sectionbtn")})`)
-                        .on("click", () => {
-                            onClick({
-                                targetPageName: parsed.title,
-                                sectionNumber: parsed.section ?? -1,
-                            });
-                        }),
-                );
+                const fallback = getFullEditFallback(url, parsed, Constants.currentPageName);
+                const link = $("<a>")
+                    .attr({
+                        href: fallback ?? "javascript:void(0)",
+                        class: "Wikiplus-Edit-EveryWhereBtn",
+                    })
+                    .text(
+                        `(${fallback ? (mw.msg?.("edit") ?? "Edit") : i18n.translate("quickedit_sectionbtn")})`,
+                    );
+                if (!fallback) {
+                    link.on("click", () => {
+                        onClick({
+                            targetPageName: parsed.title,
+                            sectionNumber: parsed.section ?? -1,
+                        });
+                    });
+                }
+                $(this).after(link);
             }
         });
     }

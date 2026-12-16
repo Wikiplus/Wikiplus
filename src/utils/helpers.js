@@ -22,7 +22,7 @@ export function parseQuery(url) {
  * Parse edit URL, extracting title from query or articlePath.
  * @param {string} url
  * @param {string} [articlePath]
- * @returns {{ action: string | null, title: string | null, section: string | null, origin: string } | null}
+ * @returns {{ action: string | null, title: string | null, section: string | null, transcluded: boolean, origin: string } | null}
  */
 export function parseEditUrl(url, articlePath) {
     let parsed;
@@ -54,6 +54,40 @@ export function parseEditUrl(url, articlePath) {
         action,
         title,
         section: section?.replace(/^T-/i, "") ?? null,
+        transcluded: /^T-/i.test(section ?? ""),
         origin: parsed.origin,
     };
+}
+
+/**
+ * Cross-page section numbers are not tied to the revision shown in the browser.
+ * Offer the full native source editor rather than reading a potentially different section.
+ */
+export function getFullEditFallback(url, parsed, renderedTitle) {
+    if (
+        !parsed?.section ||
+        !parsed.title ||
+        parsed.action !== "edit" ||
+        parsed.origin !== location.origin
+    ) {
+        return null;
+    }
+    const sameTitle = parsed.title.replace(/[ _]+/g, "_") === renderedTitle.replace(/[ _]+/g, "_");
+    if (sameTitle && !parsed.transcluded) {
+        return null;
+    }
+    const full = new URL(url, location.href);
+    full.searchParams.delete("section");
+    full.searchParams.delete("vesection");
+    full.searchParams.delete("oldid");
+    full.hash = "";
+    return full.href;
+}
+
+export function getEditConflictParams({ baseRevisionId, timestamp }) {
+    if (baseRevisionId) {
+        // basetimestamp would let MediaWiki ignore some conflicts from the same user.
+        return { baserevid: baseRevisionId };
+    }
+    return timestamp ? { basetimestamp: timestamp } : {};
 }

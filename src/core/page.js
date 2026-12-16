@@ -122,20 +122,22 @@ class Page {
      * 编辑页面
      * @param {*} config
      */
-    async edit(payload) {
+    async edit(payload, { useRevisionBase = false } = {}) {
         if (!this.editToken) {
             Log.error("fail_to_get_edittoken");
             return;
         }
-        if (!this.timestamp && !this.isNewPage) {
-            // 如果不是创建新页面 又没有基准时间戳 则有可能造成编辑覆盖 保险起见直接拒绝
+        if (!this.isNewPage && (useRevisionBase ? !this.revisionId : !this.timestamp)) {
+            // 如果不是创建新页面 又没有编辑基准 则有可能造成编辑覆盖 保险起见直接拒绝
             Log.error("fail_to_get_timestamp");
             return;
         }
         return Wiki.edit({
             title: this.title,
             editToken: this.editToken,
-            ...(this.timestamp ? { timestamp: this.timestamp } : {}),
+            ...(useRevisionBase
+                ? { baseRevisionId: this.revisionId }
+                : { timestamp: this.timestamp }),
             ...payload,
             additionalConfig: {
                 ...(this.isNewPage ? { createonly: this.isNewPage } : {}),
