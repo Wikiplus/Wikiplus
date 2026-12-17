@@ -408,8 +408,10 @@ class UI {
             fireQuickEditHook("close", dialog, pageInfo);
         };
         const close = (immediate = false) => {
-            if (saving) {
-                Notification.warning(i18n.translate("quickedit_wait_for_save"));
+            if (saving || saved) {
+                Notification.warning(
+                    i18n.translate(saved ? "quickedit_wait_for_reload" : "quickedit_wait_for_save"),
+                );
                 return false;
             }
             if (
