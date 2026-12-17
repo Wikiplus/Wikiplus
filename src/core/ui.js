@@ -401,28 +401,51 @@ class UI {
         // Back
         backBtn.on("click", () => close());
         // Preview
-        $("#Wikiplus-Quickedit-Preview-Submit").on("click", async function () {
-            const preloadBanner = $("<div>")
-                .addClass("Wikiplus-Banner")
-                .text(`${i18n.translate("loading_preview")}`);
-            const wikiText = $("#Wikiplus-Quickedit").val();
-            $(this).attr("disabled", "disabled");
-            $("#Wikiplus-Quickedit-Preview-Output").fadeOut(100, function () {
-                $("#Wikiplus-Quickedit-Preview-Output").html("").append(preloadBanner);
-                $("#Wikiplus-Quickedit-Preview-Output").fadeIn(100);
-            });
+        let previewGeneration = 0;
+        previewSubmitBtn.on("click", async () => {
+            if (previewSubmitBtn.prop("disabled")) {
+                return;
+            }
+            const generation = ++previewGeneration;
+            const isCurrentPreview = () =>
+                generation === previewGeneration && !closing && this.closeQuickEditPanel === close;
+            previewSubmitBtn.prop("disabled", true);
+            previewBox
+                .stop(true, true)
+                .empty()
+                .append(
+                    $("<div>").addClass("Wikiplus-Banner").text(i18n.translate("loading_preview")),
+                )
+                .show();
             $("html, body").animate({ scrollTop: self.scrollTop }, 200); //返回顶部
-            const result = await onParse(wikiText);
-            $("#Wikiplus-Quickedit-Preview-Output").fadeOut("100", function () {
-                $("#Wikiplus-Quickedit-Preview-Output").html(
-                    '<hr><div class="mw-body-content">' + result + "</div><hr>",
-                );
-                $("#Wikiplus-Quickedit-Preview-Output").fadeIn("100");
-                $("#Wikiplus-Quickedit-Preview-Submit").prop("disabled", false);
-            });
+            try {
+                const result = await onParse(inputBox.val());
+                if (typeof result !== "string") {
+                    throw new Error("Missing preview HTML");
+                }
+                if (isCurrentPreview()) {
+                    previewBox.html('<hr><div class="mw-body-content">' + result + "</div><hr>");
+                }
+            } catch {
+                if (isCurrentPreview()) {
+                    previewBox
+                        .empty()
+                        .append(
+                            $("<div>")
+                                .addClass("Wikiplus-Banner Wikiplus-Banner-error")
+                                .attr("role", "alert")
+                                .text(i18n.translate("cant_parse_wikitext")),
+                        );
+                }
+            } finally {
+                if (isCurrentPreview()) {
+                    previewSubmitBtn.prop("disabled", false);
+                }
+            }
         });
         // Edit
         $("#Wikiplus-Quickedit-Submit").on("click", async function () {
+            ++previewGeneration;
             const timer = new Date().valueOf();
             const editBanner = $("<div>")
                 .addClass("Wikiplus-Banner")
