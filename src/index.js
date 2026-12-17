@@ -23,16 +23,20 @@ $(async () => {
      * @param {string} params.title 页面标题
      */
     const getPage = async ({ revisionId, title }) => {
-        if (Pages[revisionId]) {
-            return Pages[revisionId];
+        // Without a revision, each lookup must initialize the requested title independently.
+        const cacheKey = revisionId ? `${revisionId}@${title}` : null;
+        if (cacheKey !== null && Pages[cacheKey]) {
+            return Pages[cacheKey];
         }
         const newPage = new Page({
             revisionId,
             title,
         });
         await newPage.init();
-        Pages[revisionId] = newPage;
-        return Pages[revisionId];
+        if (cacheKey !== null) {
+            Pages[cacheKey] = newPage;
+        }
+        return newPage;
     };
 
     Log.info(`Wikiplus now loading. Version: ${Constants.version}`);
