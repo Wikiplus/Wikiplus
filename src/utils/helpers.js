@@ -22,7 +22,7 @@ export function parseQuery(url) {
  * Parse edit URL, extracting title from query or articlePath.
  * @param {string} url
  * @param {string} [articlePath]
- * @returns {{ action: string | null, title: string | null, section: string | null, origin: string } | null}
+ * @returns {{ action: string | null, title: string | null, section: string | null, transcluded: boolean, origin: string } | null}
  */
 export function parseEditUrl(url, articlePath) {
     let parsed;
@@ -54,6 +54,37 @@ export function parseEditUrl(url, articlePath) {
         action,
         title,
         section: section?.replace(/^T-/i, "") ?? null,
+        transcluded: /^T-/i.test(section ?? ""),
         origin: parsed.origin,
     };
+}
+
+/**
+ * Only offer section Quick Edit when the number belongs to the rendered page.
+ * For unverified sections, keep MediaWiki's existing links unchanged.
+ */
+export function canQuickEditLink(parsed, renderedTitle) {
+    if (
+        !parsed?.title ||
+        parsed.action !== "edit" ||
+        parsed.origin !== location.origin ||
+        parsed.transcluded
+    ) {
+        return false;
+    }
+    if (!parsed.section) {
+        return true;
+    }
+    return (
+        /^(?:0|[1-9][0-9]*)$/.test(parsed.section) &&
+        parsed.title.replace(/[ _]+/g, "_") === renderedTitle.replace(/[ _]+/g, "_")
+    );
+}
+
+export function getEditConflictParams({ baseRevisionId, timestamp }) {
+    if (baseRevisionId) {
+        // basetimestamp would let MediaWiki ignore some conflicts from the same user.
+        return { baserevid: baseRevisionId };
+    }
+    return timestamp ? { basetimestamp: timestamp } : {};
 }

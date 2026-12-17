@@ -1,6 +1,7 @@
 import requests from "../utils/requests";
 import Log from "../utils/log";
 import i18n from "../utils/i18n";
+import { getEditConflictParams } from "../utils/helpers";
 
 class Wiki {
     pageInfoCache = {};
@@ -148,7 +149,15 @@ class Wiki {
     /**
      * 编辑页面
      */
-    async edit({ title, content, editToken, timestamp, config = {}, additionalConfig = {} } = {}) {
+    async edit({
+        title,
+        content,
+        editToken,
+        timestamp,
+        baseRevisionId,
+        config = {},
+        additionalConfig = {},
+    } = {}) {
         let response;
         try {
             response = await requests.post({
@@ -157,9 +166,9 @@ class Wiki {
                 text: content,
                 title: title,
                 token: editToken,
-                ...(timestamp ? { basetimestamp: timestamp } : {}),
                 ...config,
                 ...additionalConfig,
+                ...getEditConflictParams({ baseRevisionId, timestamp }),
             });
         } catch (e) {
             Log.error("network_edit_error");

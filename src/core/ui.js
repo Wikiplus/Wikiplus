@@ -3,7 +3,7 @@ import Notification from "./notification";
 import i18n from "../utils/i18n";
 import Log from "../utils/log";
 import sleep from "../utils/sleep";
-import { parseEditUrl } from "../utils/helpers";
+import { canQuickEditLink, parseEditUrl } from "../utils/helpers";
 
 function fireQuickEditHook(phase, $dialog, pageInfo) {
     const name = `wikiplus.quickEdit.${phase}`;
@@ -248,20 +248,17 @@ class UI {
             try {
                 const editURL = $(this).find("a[href*='action=edit']").first().attr("href");
                 const parsed = parseEditUrl(editURL, Constants.articlePath);
-                if (!parsed || !parsed.section || !parsed.title) {
-                    throw new Error("fail_to_init_quickedit");
+                if (!parsed?.section || !canQuickEditLink(parsed, Constants.currentPageName)) {
+                    return;
                 }
-                const sectionNumber = parsed.section;
-                const sectionTargetName = parsed.title;
-                const cloneNode = $(this).prev().clone();
-                cloneNode.find(".mw-headline-number").remove();
-                const sectionName = cloneNode.text().trim();
+                const sectionNameElement = $(this).prev().clone();
+                sectionNameElement.find(".mw-headline-number").remove();
                 const _sectionBtn = sectionBtn.clone();
                 _sectionBtn.find(".Wikiplus-Edit-SectionBtn").on("click", () => {
                     onClick({
-                        sectionNumber,
-                        sectionName,
-                        targetPageName: sectionTargetName,
+                        sectionNumber: parsed.section,
+                        sectionName: sectionNameElement.text().trim(),
+                        targetPageName: parsed.title,
                     });
                 });
                 Constants.skin === "minerva"
@@ -281,13 +278,7 @@ class UI {
         $("#mw-content-text a.external").each(function (i) {
             const url = $(this).attr("href");
             const parsed = parseEditUrl(url, Constants.articlePath);
-            if (
-                parsed &&
-                parsed.origin === location.origin &&
-                parsed.action === "edit" &&
-                parsed.title &&
-                parsed.section !== "new"
-            ) {
+            if (canQuickEditLink(parsed, Constants.currentPageName)) {
                 $(this).after(
                     $("<a>")
                         .attr({

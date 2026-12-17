@@ -145,7 +145,7 @@ $(async () => {
                 } else {
                     editPayload.config.notminor = "true";
                 }
-                await page.edit(editPayload);
+                await page.edit(editPayload, { useRevisionBase: !isEditHistoryRevision });
             },
             escExit: escToExit,
         });
