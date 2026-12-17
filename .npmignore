@@ -2,4 +2,3 @@
 build/
 languages/*.php
 src/
-statistics/

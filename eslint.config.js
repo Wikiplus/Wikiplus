@@ -5,7 +5,7 @@ const es2022 = pluginEsX.configs["flat/restrict-to-es2022"];
 
 module.exports = [
     {
-        ignores: ["dist/**", "node_modules/**", "statistics/**"],
+        ignores: ["dist/**", "node_modules/**"],
     },
     {
         ...es2022,
