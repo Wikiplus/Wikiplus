@@ -24,7 +24,7 @@ $(async () => {
      */
     const getPage = async ({ revisionId, title }) => {
         // Without a revision, each lookup must initialize the requested title independently.
-        const cacheKey = revisionId ? JSON.stringify([title, revisionId]) : null;
+        const cacheKey = revisionId ? `${revisionId}@${title}` : null;
         if (cacheKey !== null && Pages[cacheKey]) {
             return Pages[cacheKey];
         }
