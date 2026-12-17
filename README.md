@@ -35,8 +35,9 @@ to the page being edited.
   editor and summary, and binds the controls.
 - `wikiplus.quickEdit.close` fires after Wikiplus removes the dialog via Back,
   ×, Escape (when enabled), or replacement by another Wikiplus dialog. It
-  receives the same dialog and page info as the open hook. Saving successfully
-  reloads the page.
+  receives the same dialog and page info as the open hook. Discard confirmation
+  appears only for unsaved changes, and a dialog cannot be closed or replaced
+  while a save is pending. Saving successfully reloads the page.
 
 MediaWiki replays the last call to each hook independently for new subscribers.
 Check `$dialog[0].isConnected` before initializing a gadget in an open handler.

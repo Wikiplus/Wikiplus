@@ -18,6 +18,8 @@
     "preview": "預覽",
     "mark_minoredit": "將此編輯標記為小修改",
     "onclose_confirm": "[Wikiplus] 您仍在編輯此頁面。關閉頁面會遺失未儲存的變更。確定要關閉嗎？",
+    "quickedit_discard_changes": "要捨棄未儲存的更改嗎？",
+    "quickedit_wait_for_save": "正在儲存編輯，請稍候。",
     "submitting_edit": "正在提交編輯",
     "cross_page_edit_submit": "正在提交編輯…",
     "redirect_summary_desc": "請在下方輸入編輯摘要（可選）",

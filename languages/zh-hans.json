@@ -82,6 +82,8 @@
     "cancel": "取消",
     "mark_minoredit": "标记为小编辑",
     "onclose_confirm": "[Wikiplus] 您确认要关闭/刷新页面吗？这会导致您的编辑数据丢失",
+    "quickedit_discard_changes": "要放弃未保存的更改吗？",
+    "quickedit_wait_for_save": "正在保存编辑，请稍候。",
     "fail_to_get_wikitext_when_edit": "无法获得页面文本以编辑",
     "cant_parse_wikitext": "无法解析维基文本",
     "loading_preview": "正在读取预览",
