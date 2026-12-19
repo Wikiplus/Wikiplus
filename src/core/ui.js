@@ -319,10 +319,12 @@ class UI {
             .addClass("Wikiplus-Btn")
             .append(
                 $("<a>")
-                    .attr("href", "#Wikiplus-Quickedit")
+                    .attr("href", "#wpTextbox1")
                     .text(`${i18n.translate("goto_editbox")}`),
             ); // 到编辑框
-        const inputBox = $("<textarea>").attr("id", "Wikiplus-Quickedit"); // 主编辑框
+        const inputBox = $("<textarea>")
+            .attr("id", "wpTextbox1")
+            .addClass("Wikiplus-Quickedit"); // 主编辑框
         const previewBox = $("<div>").attr("id", "Wikiplus-Quickedit-Preview-Output"); // 预览输出
         const summaryBox = $("<input>")
             .attr("id", "Wikiplus-Quickedit-Summary-Input")
@@ -525,7 +527,7 @@ class UI {
             }
         });
         //Ctrl+S提交 Ctrl+Shift+S小编辑
-        $("#Wikiplus-Quickedit,#Wikiplus-Quickedit-Summary-Input,#Wikiplus-Quickedit-MinorEdit").on(
+        $(".Wikiplus-Quickedit,#Wikiplus-Quickedit-Summary-Input,#Wikiplus-Quickedit-MinorEdit").on(
             "keydown",
             function (e) {
                 if (e.ctrlKey && e.which === 83) {

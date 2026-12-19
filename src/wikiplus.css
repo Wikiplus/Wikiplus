@@ -127,7 +127,7 @@
     clear: both;
     margin: 5px 0;
 }
-#Wikiplus-Quickedit {
+.Wikiplus-Quickedit {
     word-break: break-all;
     width: 100%;
     min-height: 500px;
@@ -220,16 +220,16 @@
     width: 60%;
 }
 @media screen {
-    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
-    html.dark body.skin-moeskin .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
-    html[color-mode="dark"] body.skin-moeskin .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
+    html.skin-theme-clientpref-night .Wikiplus-InterBox :is(.Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
+    html.dark body.skin-moeskin .Wikiplus-InterBox :is(.Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input),
+    html[color-mode="dark"] body.skin-moeskin .Wikiplus-InterBox :is(.Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
         background-color: var(--wikiplus-field);
         border-color: var(--wikiplus-border);
         color: var(--wikiplus-text);
     }
 }
 @media screen and (prefers-color-scheme: dark) {
-    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(#Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
+    html.skin-theme-clientpref-os .Wikiplus-InterBox :is(.Wikiplus-Quickedit, #Wikiplus-Quickedit-Summary-Input, #Wikiplus-Setting-Input, .Wikiplus-InterBox-Input) {
         background-color: var(--wikiplus-field);
         border-color: var(--wikiplus-border);
         color: var(--wikiplus-text);
