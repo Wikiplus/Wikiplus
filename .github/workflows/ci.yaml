@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify version sync
+        run: node build/sync-version.js --check
+
       - name: Run ESLint
         run: npm exec --no -- eslint src build
 
@@ -57,3 +60,54 @@ jobs:
 
       - name: Verify build output
         run: test -s dist/Main.js && test -s dist/Main.js.map
+
+  release:
+    name: Release
+    needs: ci
+    # 只在 dev 分支的 push 与手动触发时评估发布：PR 事件下 github.ref 是
+    # refs/pull/N/merge，不会命中，避免功能 PR 里尚未合并的 changeset 在合并前
+    # 就触发创建 release PR
+    if: github.ref == 'refs/heads/dev' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write       # 提交版本变更、推送 tag、创建 Release
+      pull-requests: write  # 创建 release PR
+      id-token: write       # npm Trusted Publishing 的 OIDC 凭据
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          show-progress: false
+          # changeset publish 靠本地 tag 判断某个版本是否已经打过 tag，浅克隆拿不到完整 tag
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create release PR or publish
+        uses: changesets/action@v2.2.0
+        id: changesets
+        with:
+          # v2 只从该输入读取 token，顶层设置 GITHUB_TOKEN 环境变量与它不一致时直接报错
+          github-token: ${{ github.token }}
+          version-script: npm run version
+          publish-script: npm run release
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+
+      - name: Attach bundle to the GitHub Release
+        # action 只创建 Release 不上传附件；dist/ 已由 publish-script 里的构建步骤生成。
+        # tag 是 changesets 对单包仓库的固定格式 vX.Y.Z
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release upload "v$VERSION" dist/Main.js dist/Main.js.map --clobber

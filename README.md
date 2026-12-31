@@ -21,6 +21,14 @@ iOS 15.4+), covering Windows 7 final releases (Chrome/Edge 109, Firefox 115 ESR)
 enforces the ES2022 JavaScript language and built-in API baseline for `src/`.
 Check browser APIs separately against the supported browser versions.
 
+## Releasing
+
+Releases are managed with [Changesets](https://github.com/changesets/changesets). In a PR that
+changes user-visible behaviour, run `npm run changeset` and commit the generated `.changeset/*.md`
+with it. Merging the PR opens a release PR; merging that publishes `wikiplus-core` to npm, tags
+`vX.Y.Z`, and creates the GitHub Release with `dist/Main.js` attached. See
+[`.changeset/README.md`](.changeset/README.md) for details (in Chinese).
+
 ## Quick edit hooks
 
 Both hooks receive `($dialog, pageInfo)`. The first argument is a jQuery object

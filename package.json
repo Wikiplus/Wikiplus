@@ -11,7 +11,10 @@
     "scripts": {
         "watch": "node ./build/esbuild.js --watch",
         "build": "node ./build/esbuild.js",
-        "lint": "eslint src build eslint.config.js"
+        "lint": "eslint src build eslint.config.js",
+        "changeset": "changeset",
+        "version": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && node build/sync-version.js",
+        "release": "npm run build && changeset publish"
     },
     "keywords": [
         "Wikiplus",
@@ -30,6 +33,7 @@
     ],
     "license": "Apache-2.0",
     "devDependencies": {
+        "@changesets/cli": "^3.2.0",
         "@types/jquery": "^4.0.1",
         "esbuild": "^0.28.2",
         "eslint": "^10.16.0",
