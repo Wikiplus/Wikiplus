@@ -12,7 +12,7 @@ More Information
 
 Use Node.js 22.23+ on the 22.x line, 24.18+ on the 24.x line, or 26.4+.
 Run `npm ci` to install dependencies,
-`npm run lint` to lint, and `npm run build` to build `dist/Main.js`.
+`npm run lint` to lint, `npm test` to run tests, and `npm run build` to build `dist/Main.js`.
 Run `npm run watch` to rebuild `dist/Main.development.js` as you edit.
 
 Wikiplus targets MediaWiki 1.35+ and ES2022 browsers (Chrome/Edge 94+, Firefox 100+, Safari 15.4+,

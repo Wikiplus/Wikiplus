@@ -12,6 +12,7 @@
         "watch": "node ./build/esbuild.js --watch",
         "build": "node ./build/esbuild.js",
         "lint": "eslint src build eslint.config.js",
+        "test": "node --test \"tests/**/*.test.mjs\"",
         "changeset": "changeset",
         "version": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && node build/sync-version.js",
         "release": "npm run build && changeset publish"
